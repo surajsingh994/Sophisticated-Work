@@ -19,6 +19,7 @@ import {
   Plus,
   LayoutGrid,
   List,
+  FolderPlus,
 } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import { cn } from "../../lib/utils";
@@ -26,12 +27,14 @@ import { MyFiles } from "./MyFiles";
 import { AssetLibrary } from "./AssetLibrary";
 import { StorageDashboard } from "./StorageDashboard";
 import { Trash } from "./Trash";
-import { UploadManager } from "./UploadManager";
+import { useFile } from "../../contexts/FileContext";
 
 export function FileManagementCenter() {
   const navigate = useNavigate();
   const location = useLocation();
   const [viewMode, setViewMode] = React.useState<"grid" | "list">("grid");
+  const [isFolderModalOpen, setIsFolderModalOpen] = React.useState(false);
+  const { folders, addFolder } = useFile();
 
   const tabs = [
     {
@@ -81,11 +84,11 @@ export function FileManagementCenter() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-gray-50 animate-in fade-in duration-300">
-      <div className="flex-none bg-white px-6 pt-6 border-b border-gray-200 shadow-sm z-10">
+    <div className="flex flex-col h-full bg-gray-50 dark:bg-gray-800 animate-in fade-in duration-300">
+      <div className="flex-none bg-white dark:bg-gray-900 px-6 pt-6 border-b border-gray-200 dark:border-gray-700 shadow-sm z-10">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight flex items-center gap-2">
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-50 tracking-tight flex items-center gap-2">
               <HardDrive className="w-6 h-6 text-primary-600" />
               File Management
             </h1>
@@ -99,18 +102,18 @@ export function FileManagementCenter() {
               <input
                 type="text"
                 placeholder="Search files..."
-                className="w-64 pl-9 pr-4 py-2 text-sm rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                className="w-64 pl-9 pr-4 py-2 text-sm rounded-md border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
               />
             </div>
 
-            <div className="flex bg-gray-100 p-1 rounded-md ml-2 border border-gray-200">
+            <div className="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-md ml-2 border border-gray-200 dark:border-gray-700">
               <button
                 onClick={() => setViewMode("grid")}
                 className={cn(
                   "p-1.5 rounded-sm transition-colors",
                   viewMode === "grid"
-                    ? "bg-white shadow-sm text-primary-600"
-                    : "text-gray-500 hover:text-gray-700",
+                    ? "bg-white dark:bg-gray-900 shadow-sm text-primary-600"
+                    : "text-gray-500 hover:text-gray-700 dark:text-gray-300",
                 )}
               >
                 <LayoutGrid className="w-4 h-4" />
@@ -120,16 +123,18 @@ export function FileManagementCenter() {
                 className={cn(
                   "p-1.5 rounded-sm transition-colors",
                   viewMode === "list"
-                    ? "bg-white shadow-sm text-primary-600"
-                    : "text-gray-500 hover:text-gray-700",
+                    ? "bg-white dark:bg-gray-900 shadow-sm text-primary-600"
+                    : "text-gray-500 hover:text-gray-700 dark:text-gray-300",
                 )}
               >
                 <List className="w-4 h-4" />
               </button>
             </div>
 
-            <Button variant="outline" className="text-gray-600 gap-2">
-              <Filter className="w-4 h-4" /> Filter
+            <Button variant="outline" className="text-gray-600 dark:text-gray-400 gap-2"
+              onClick={() => setIsFolderModalOpen(true)}
+            >
+              <FolderPlus className="w-4 h-4" /> New Folder
             </Button>
             <Button
               className="bg-primary-600 hover:bg-primary-700 text-white gap-2"
@@ -149,7 +154,7 @@ export function FileManagementCenter() {
                 "flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap",
                 currentTab === tab.id
                   ? "border-primary-600 text-primary-700"
-                  : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 hover:bg-gray-50/50 rounded-t-md",
+                  : "border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:bg-gray-800/50 rounded-t-md",
               )}
             >
               <tab.icon
@@ -189,7 +194,7 @@ export function FileManagementCenter() {
           </Routes>
         </div>
       </div>
-      <UploadManager />
+      
     </div>
   );
 }

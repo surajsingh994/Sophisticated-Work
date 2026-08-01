@@ -16,7 +16,7 @@ export function ApplicationHealthDashboard() {
     <div className="p-8 max-w-7xl mx-auto space-y-8 animate-in fade-in duration-300">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-50">
             Platform Health & Diagnostics
           </h1>
           <p className="text-sm text-gray-500 mt-1">
@@ -29,20 +29,20 @@ export function ApplicationHealthDashboard() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+        <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
           <div className="flex items-center gap-3 mb-2">
             <Cpu className="w-5 h-5 text-gray-400" />
-            <span className="text-sm font-medium text-gray-600">
+            <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
               Global CPU Usage
             </span>
           </div>
           <div className="flex items-end gap-2 mb-4">
-            <span className="text-3xl font-bold text-gray-900">42%</span>
+            <span className="text-3xl font-bold text-gray-900 dark:text-gray-50">42%</span>
             <span className="text-sm text-emerald-600 font-medium flex items-center mb-1">
               <ArrowDownCircle className="w-3 h-3 mr-1" /> 2%
             </span>
           </div>
-          <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+          <div className="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
             <div
               className="h-full bg-[#067400] rounded-full"
               style={{ width: "42%" }}
@@ -50,20 +50,20 @@ export function ApplicationHealthDashboard() {
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+        <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
           <div className="flex items-center gap-3 mb-2">
             <HardDrive className="w-5 h-5 text-gray-400" />
-            <span className="text-sm font-medium text-gray-600">
+            <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
               Memory Usage
             </span>
           </div>
           <div className="flex items-end gap-2 mb-4">
-            <span className="text-3xl font-bold text-gray-900">18.4</span>
+            <span className="text-3xl font-bold text-gray-900 dark:text-gray-50">18.4</span>
             <span className="text-sm text-gray-500 font-medium mb-1">
               GB / 32 GB
             </span>
           </div>
-          <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+          <div className="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
             <div
               className="h-full bg-amber-500 rounded-full"
               style={{ width: "58%" }}
@@ -71,18 +71,18 @@ export function ApplicationHealthDashboard() {
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+        <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
           <div className="flex items-center gap-3 mb-2">
             <Database className="w-5 h-5 text-gray-400" />
-            <span className="text-sm font-medium text-gray-600">
+            <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
               Database Load
             </span>
           </div>
           <div className="flex items-end gap-2 mb-4">
-            <span className="text-3xl font-bold text-gray-900">1,245</span>
+            <span className="text-3xl font-bold text-gray-900 dark:text-gray-50">1,245</span>
             <span className="text-sm text-gray-500 font-medium mb-1">qps</span>
           </div>
-          <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+          <div className="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
             <div
               className="h-full bg-[#067400] rounded-full"
               style={{ width: "35%" }}
@@ -90,20 +90,20 @@ export function ApplicationHealthDashboard() {
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+        <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
           <div className="flex items-center gap-3 mb-2">
             <Network className="w-5 h-5 text-gray-400" />
-            <span className="text-sm font-medium text-gray-600">
+            <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
               Active WebSocket Conns
             </span>
           </div>
           <div className="flex items-end gap-2 mb-4">
-            <span className="text-3xl font-bold text-gray-900">4,892</span>
+            <span className="text-3xl font-bold text-gray-900 dark:text-gray-50">4,892</span>
             <span className="text-sm text-red-600 font-medium flex items-center mb-1">
               <ArrowUpCircle className="w-3 h-3 mr-1" /> 12%
             </span>
           </div>
-          <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+          <div className="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
             <div
               className="h-full bg-blue-500 rounded-full"
               style={{ width: "65%" }}
@@ -113,8 +113,8 @@ export function ApplicationHealthDashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-          <h3 className="font-bold text-gray-900 mb-6 flex items-center gap-2">
+        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm p-6">
+          <h3 className="font-bold text-gray-900 dark:text-gray-50 mb-6 flex items-center gap-2">
             <Server className="w-5 h-5 text-gray-400" /> Services Status
           </h3>
           <div className="space-y-4">
@@ -152,10 +152,10 @@ export function ApplicationHealthDashboard() {
             ].map((service) => (
               <div
                 key={service.name}
-                className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-100"
+                className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-100"
               >
                 <div>
-                  <div className="font-medium text-gray-900 text-sm">
+                  <div className="font-medium text-gray-900 dark:text-gray-50 text-sm">
                     {service.name}
                   </div>
                   <div className="text-xs text-gray-500 mt-1">
@@ -172,8 +172,8 @@ export function ApplicationHealthDashboard() {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-          <h3 className="font-bold text-gray-900 mb-6 flex items-center gap-2">
+        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm p-6">
+          <h3 className="font-bold text-gray-900 dark:text-gray-50 mb-6 flex items-center gap-2">
             <Activity className="w-5 h-5 text-gray-400" /> Background Jobs &
             Queues
           </h3>
@@ -210,19 +210,19 @@ export function ApplicationHealthDashboard() {
             ].map((queue) => (
               <div
                 key={queue.queue}
-                className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-100"
+                className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-100"
               >
                 <div>
-                  <div className="font-medium text-gray-900 text-sm">
+                  <div className="font-medium text-gray-900 dark:text-gray-50 text-sm">
                     {queue.queue}
                   </div>
                   <div className="flex gap-3 text-xs text-gray-500 mt-1">
                     <span>
-                      <strong className="text-gray-900">{queue.pending}</strong>{" "}
+                      <strong className="text-gray-900 dark:text-gray-50">{queue.pending}</strong>{" "}
                       Pending
                     </span>
                     <span>
-                      <strong className="text-gray-900">
+                      <strong className="text-gray-900 dark:text-gray-50">
                         {queue.processing}
                       </strong>{" "}
                       Active
@@ -234,7 +234,7 @@ export function ApplicationHealthDashboard() {
                     >
                       <strong
                         className={
-                          queue.failed > 0 ? "text-red-600" : "text-gray-900"
+                          queue.failed > 0 ? "text-red-600" : "text-gray-900 dark:text-gray-50"
                         }
                       >
                         {queue.failed}
@@ -244,7 +244,7 @@ export function ApplicationHealthDashboard() {
                   </div>
                 </div>
                 <span
-                  className={`text-[10px] font-bold px-2 py-1 rounded uppercase ${queue.status === "Healthy" || queue.status === "Idle" ? "bg-gray-100 text-gray-600" : "bg-amber-50 text-amber-700"}`}
+                  className={`text-[10px] font-bold px-2 py-1 rounded uppercase ${queue.status === "Healthy" || queue.status === "Idle" ? "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400" : "bg-amber-50 text-amber-700"}`}
                 >
                   {queue.status}
                 </span>

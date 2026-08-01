@@ -22,7 +22,7 @@ export function MobileNav() {
   const { unreadCount } = useCollaboration();
 
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-white border-t border-gray-200 flex items-center justify-around z-50 pb-safe">
+    <div className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 flex items-center justify-around z-50 pb-safe">
       {mobileNavItems.map((item) => (
         <NavLink
           key={item.path}
@@ -32,7 +32,7 @@ export function MobileNav() {
               "flex flex-col items-center justify-center w-full h-full space-y-1 relative",
               isActive
                 ? "text-primary-600"
-                : "text-gray-500 hover:text-gray-900",
+                : "text-gray-500 hover:text-gray-900 dark:text-gray-50",
             )
           }
         >

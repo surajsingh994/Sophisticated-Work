@@ -19,7 +19,7 @@ export function SynchronizationCenter() {
     <div className="p-8 max-w-7xl mx-auto space-y-8 animate-in fade-in duration-300">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-bold text-gray-900">
+          <h2 className="text-lg font-bold text-gray-900 dark:text-gray-50">
             Synchronization Center
           </h2>
           <p className="text-sm text-gray-500 mt-1">
@@ -32,52 +32,52 @@ export function SynchronizationCenter() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+        <div className="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
           <div className="flex items-center gap-3 text-gray-500 mb-2">
             <RefreshCw className="w-5 h-5 text-blue-500" />
             <span className="text-sm font-medium">Total Syncs</span>
           </div>
-          <p className="text-2xl font-bold text-gray-900">{syncLogs.length}</p>
+          <p className="text-2xl font-bold text-gray-900 dark:text-gray-50">{syncLogs.length}</p>
         </div>
-        <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+        <div className="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
           <div className="flex items-center gap-3 text-gray-500 mb-2">
             <CheckCircle2 className="w-5 h-5 text-emerald-500" />
             <span className="text-sm font-medium">Successful</span>
           </div>
-          <p className="text-2xl font-bold text-gray-900">
+          <p className="text-2xl font-bold text-gray-900 dark:text-gray-50">
             {syncLogs.filter((l) => l.status === "SUCCESS").length}
           </p>
         </div>
-        <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+        <div className="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
           <div className="flex items-center gap-3 text-gray-500 mb-2">
             <XCircle className="w-5 h-5 text-red-500" />
             <span className="text-sm font-medium">Failed</span>
           </div>
-          <p className="text-2xl font-bold text-gray-900">
+          <p className="text-2xl font-bold text-gray-900 dark:text-gray-50">
             {syncLogs.filter((l) => l.status === "FAILED").length}
           </p>
         </div>
-        <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+        <div className="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
           <div className="flex items-center gap-3 text-gray-500 mb-2">
             <Clock className="w-5 h-5 text-amber-500" />
             <span className="text-sm font-medium">In Progress</span>
           </div>
-          <p className="text-2xl font-bold text-gray-900">
+          <p className="text-2xl font-bold text-gray-900 dark:text-gray-50">
             {syncLogs.filter((l) => l.status === "IN_PROGRESS").length}
           </p>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-        <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-gray-50/50">
-          <h3 className="font-semibold text-gray-900">Sync History</h3>
+      <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden">
+        <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-800/50">
+          <h3 className="font-semibold text-gray-900 dark:text-gray-50">Sync History</h3>
           <Button variant="ghost" size="sm" className="text-gray-500 gap-2">
             <Filter className="w-4 h-4" /> Filter Logs
           </Button>
         </div>
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-gray-50 border-b border-gray-200">
+            <tr className="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
               <th className="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
                 Integration
               </th>
@@ -117,14 +117,14 @@ export function SynchronizationCenter() {
                 return (
                   <tr
                     key={log.id}
-                    className="hover:bg-gray-50 transition-colors"
+                    className="hover:bg-gray-50 dark:bg-gray-800 transition-colors"
                   >
                     <td className="p-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded bg-gray-100 flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded bg-gray-100 dark:bg-gray-800 flex items-center justify-center shrink-0">
                           {integration?.logoUrl ? (
                             <img
-                              src={integration.logoUrl}
+                              src={integration.logoUrl || undefined}
                               alt=""
                               className="w-6 h-6 rounded object-cover"
                             />
@@ -134,12 +134,12 @@ export function SynchronizationCenter() {
                             </span>
                           )}
                         </div>
-                        <span className="font-medium text-gray-900">
+                        <span className="font-medium text-gray-900 dark:text-gray-50">
                           {integration?.name || "Unknown"}
                         </span>
                       </div>
                     </td>
-                    <td className="p-4 text-sm text-gray-600">
+                    <td className="p-4 text-sm text-gray-600 dark:text-gray-400">
                       {account?.accountName || "Unknown Account"}
                     </td>
                     <td className="p-4">
@@ -165,7 +165,7 @@ export function SynchronizationCenter() {
                         {log.status}
                       </span>
                     </td>
-                    <td className="p-4 text-sm text-gray-600">
+                    <td className="p-4 text-sm text-gray-600 dark:text-gray-400">
                       {log.recordsSynced} synced
                     </td>
                     <td className="p-4 text-sm text-gray-500">
@@ -179,7 +179,7 @@ export function SynchronizationCenter() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="text-gray-600 hover:text-gray-900 gap-1.5"
+                          className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:text-gray-50 gap-1.5"
                           onClick={() => account && syncNow(account.id)}
                         >
                           <RefreshCw className="w-3.5 h-3.5" /> Retry
@@ -188,7 +188,7 @@ export function SynchronizationCenter() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="text-gray-400 hover:text-gray-900"
+                          className="text-gray-400 hover:text-gray-900 dark:text-gray-50"
                         >
                           Details
                         </Button>

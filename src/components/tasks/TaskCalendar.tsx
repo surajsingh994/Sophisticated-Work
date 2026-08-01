@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Project, Task } from "../../types";
+import type { Project, Task } from "../../types";
 import {
   startOfMonth,
   endOfMonth,
@@ -14,6 +14,8 @@ import {
 } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "../ui/button";
+import { useAuth } from "../../contexts/AuthContext";
+import { getAppDate } from "../../lib/dateUtils";
 import { cn } from "../../lib/utils";
 
 interface TaskCalendarProps {
@@ -27,24 +29,26 @@ export function TaskCalendar({
   project,
   onSelectTask,
 }: TaskCalendarProps) {
-  const [currentMonth, setCurrentMonth] = useState(new Date());
+  const { user } = useAuth();
+  const appToday = getAppDate(new Date(), user);
+  const [currentMonth, setCurrentMonth] = useState(appToday);
 
   const onNextMonth = () => setCurrentMonth(addMonths(currentMonth, 1));
   const onPrevMonth = () => setCurrentMonth(subMonths(currentMonth, 1));
-  const onToday = () => setCurrentMonth(new Date());
+  const onToday = () => setCurrentMonth(getAppDate(new Date(), user));
 
   const renderHeader = () => {
     return (
       <div className="flex justify-between items-center mb-4">
         <div className="flex items-center gap-4">
-          <h2 className="text-xl font-bold text-gray-900">
+          <h2 className="text-xl font-bold text-gray-900 dark:text-gray-50">
             {format(currentMonth, "MMMM yyyy")}
           </h2>
-          <div className="flex items-center bg-gray-100 rounded-md p-0.5">
+          <div className="flex items-center bg-gray-100 dark:bg-gray-800 rounded-md p-0.5">
             <Button
               variant="ghost"
               size="icon"
-              className="h-7 w-7 text-gray-600 rounded-sm"
+              className="h-7 w-7 text-gray-600 dark:text-gray-400 rounded-sm"
               onClick={onPrevMonth}
             >
               <ChevronLeft className="w-4 h-4" />
@@ -52,7 +56,7 @@ export function TaskCalendar({
             <Button
               variant="ghost"
               size="sm"
-              className="h-7 px-3 text-xs font-semibold text-gray-700 bg-white shadow-sm rounded-sm"
+              className="h-7 px-3 text-xs font-semibold text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-900 shadow-sm rounded-sm"
               onClick={onToday}
             >
               Today
@@ -60,25 +64,25 @@ export function TaskCalendar({
             <Button
               variant="ghost"
               size="icon"
-              className="h-7 w-7 text-gray-600 rounded-sm"
+              className="h-7 w-7 text-gray-600 dark:text-gray-400 rounded-sm"
               onClick={onNextMonth}
             >
               <ChevronRight className="w-4 h-4" />
             </Button>
           </div>
         </div>
-        <div className="flex bg-gray-100 rounded-md p-1">
+        <div className="flex bg-gray-100 dark:bg-gray-800 rounded-md p-1">
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 px-3 text-xs font-semibold bg-white shadow-sm rounded-sm"
+            className="h-7 px-3 text-xs font-semibold bg-white dark:bg-gray-900 shadow-sm rounded-sm"
           >
             Month
           </Button>
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 px-3 text-xs font-semibold text-gray-500 hover:text-gray-900 rounded-sm"
+            className="h-7 px-3 text-xs font-semibold text-gray-500 hover:text-gray-900 dark:text-gray-50 rounded-sm"
           >
             Week
           </Button>
@@ -103,7 +107,7 @@ export function TaskCalendar({
       );
     }
     return (
-      <div className="grid grid-cols-7 border-b border-gray-200">{days}</div>
+      <div className="grid grid-cols-7 border-b border-gray-200 dark:border-gray-700">{days}</div>
     );
   };
 
@@ -125,7 +129,7 @@ export function TaskCalendar({
 
         // Find tasks for this day
         const dayTasks = tasks.filter(
-          (t) => t.dueDate && isSameDay(new Date(t.dueDate), cloneDay),
+          (t) => t.dueDate && isSameDay(getAppDate(t.dueDate, user), cloneDay),
         );
 
         days.push(
@@ -134,16 +138,16 @@ export function TaskCalendar({
             className={cn(
               "min-h-[120px] p-2 border-r border-b border-gray-100 transition-colors",
               !isSameMonth(day, monthStart)
-                ? "bg-gray-50/50 text-gray-300"
-                : "bg-white text-gray-900",
-              isSameDay(day, new Date()) ? "bg-blue-50/30" : "",
+                ? "bg-gray-50 dark:bg-gray-800/50 text-gray-300"
+                : "bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50",
+              isSameDay(day, appToday) ? "bg-blue-50/30" : "",
             )}
           >
             <div className="flex justify-between items-start">
               <span
                 className={cn(
                   "text-xs font-semibold w-6 h-6 flex items-center justify-center rounded-full",
-                  isSameDay(day, new Date()) ? "bg-primary-600 text-white" : "",
+                  isSameDay(day, appToday) ? "bg-primary-600 text-white" : "",
                 )}
               >
                 {formattedDate}
@@ -178,7 +182,7 @@ export function TaskCalendar({
       days = [];
     }
     return (
-      <div className="border-l border-t border-gray-100 rounded-lg overflow-hidden bg-white shadow-sm">
+      <div className="border-l border-t border-gray-100 rounded-lg overflow-hidden bg-white dark:bg-gray-900 shadow-sm">
         {rows}
       </div>
     );
@@ -187,7 +191,7 @@ export function TaskCalendar({
   return (
     <div className="h-full flex flex-col max-w-6xl mx-auto">
       {renderHeader()}
-      <div className="flex-1 bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm flex flex-col p-4">
+      <div className="flex-1 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm flex flex-col p-4">
         {renderDays()}
         <div className="flex-1 overflow-y-auto">{renderCells()}</div>
       </div>

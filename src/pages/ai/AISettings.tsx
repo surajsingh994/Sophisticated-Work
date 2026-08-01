@@ -6,7 +6,7 @@ export function AISettings() {
   return (
     <div className="space-y-6 animate-in fade-in duration-300 max-w-4xl">
       <div>
-        <h2 className="text-xl font-bold text-gray-900">AI Preferences</h2>
+        <h2 className="text-xl font-bold text-gray-900 dark:text-gray-50">AI Preferences</h2>
         <p className="text-sm text-gray-500 mt-1">
           Configure how the Enterprise AI Assistant interacts with your
           workspace.
@@ -24,7 +24,7 @@ export function AISettings() {
           ].map((tab) => (
             <button
               key={tab.id}
-              className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg ${tab.id === "general" ? "bg-primary-50 text-primary-700" : "text-gray-600 hover:bg-gray-50"}`}
+              className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg ${tab.id === "general" ? "bg-primary-50 text-primary-700" : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:bg-gray-800"}`}
             >
               <tab.icon className="w-4 h-4" />
               {tab.label}
@@ -33,17 +33,17 @@ export function AISettings() {
         </div>
 
         <div className="col-span-3 space-y-6">
-          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
-            <h3 className="text-base font-semibold text-gray-900 mb-4 flex items-center gap-2">
+          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm">
+            <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-4 flex items-center gap-2">
               <Bot className="w-5 h-5 text-primary-500" /> Default AI Behavior
             </h3>
 
             <div className="space-y-6">
               <div>
-                <label className="text-sm font-medium text-gray-900 block mb-1">
+                <label className="text-sm font-medium text-gray-900 dark:text-gray-50 block mb-1">
                   Tone & Persona
                 </label>
-                <select className="w-full text-sm border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-primary-500">
+                <select className="w-full text-sm border border-gray-300 dark:border-gray-600 rounded-lg p-2 focus:ring-2 focus:ring-primary-500">
                   <option>Professional & Direct (Default)</option>
                   <option>Friendly & Encouraging</option>
                   <option>Concise & Bulleted</option>
@@ -54,12 +54,12 @@ export function AISettings() {
               </div>
 
               <div>
-                <label className="text-sm font-medium text-gray-900 block mb-1">
+                <label className="text-sm font-medium text-gray-900 dark:text-gray-50 block mb-1">
                   Suggested Actions
                 </label>
-                <div className="flex items-center justify-between p-3 border border-gray-200 rounded-lg bg-gray-50 mt-2">
+                <div className="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800 mt-2">
                   <div>
-                    <p className="text-sm font-medium text-gray-900">
+                    <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
                       Show inline suggestions
                     </p>
                     <p className="text-xs text-gray-500">
@@ -72,22 +72,22 @@ export function AISettings() {
                       className="sr-only peer"
                       defaultChecked
                     />
-                    <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
+                    <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white dark:bg-gray-900 after:border-gray-300 dark:border-gray-600 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
                   </label>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
-            <h3 className="text-base font-semibold text-gray-900 mb-4 flex items-center gap-2">
+          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm">
+            <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-4 flex items-center gap-2">
               <Database className="w-5 h-5 text-primary-500" /> Data Context
             </h3>
 
             <div className="space-y-4">
-              <div className="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
+              <div className="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg">
                 <div>
-                  <p className="text-sm font-medium text-gray-900">
+                  <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
                     Global Workspace Search
                   </p>
                   <p className="text-xs text-gray-500">
@@ -100,13 +100,13 @@ export function AISettings() {
                     className="sr-only peer"
                     defaultChecked
                   />
-                  <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
+                  <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white dark:bg-gray-900 after:border-gray-300 dark:border-gray-600 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
                 </label>
               </div>
 
-              <div className="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
+              <div className="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg">
                 <div>
-                  <p className="text-sm font-medium text-gray-900">
+                  <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
                     File Analysis
                   </p>
                   <p className="text-xs text-gray-500">
@@ -119,7 +119,7 @@ export function AISettings() {
                     className="sr-only peer"
                     defaultChecked
                   />
-                  <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
+                  <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white dark:bg-gray-900 after:border-gray-300 dark:border-gray-600 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
                 </label>
               </div>
             </div>

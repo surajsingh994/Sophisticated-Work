@@ -1,143 +1,233 @@
-import React, { createContext, useContext, useState, ReactNode } from "react";
-import { Folder, FileAsset } from "../types";
+import React, { createContext, useContext, useState, ReactNode, useEffect } from "react";
+import type { Folder, FileAsset, FileVersion } from "../types";
+import { collection, doc, getDoc, setDoc, updateDoc, deleteDoc, query, where, onSnapshot, addDoc, serverTimestamp } from "firebase/firestore";
+import { ref, deleteObject } from "firebase/storage";
+import { db, storage } from "../lib/firebase";
+import { useAuth } from "./AuthContext";
+import { useCollaboration } from "./CollaborationContext";
+import { useWorkspace } from "./WorkspaceContext";
 
 interface FileContextType {
   folders: Folder[];
   files: FileAsset[];
-  addFolder: (folder: Folder) => void;
-  updateFolder: (id: string, updates: Partial<Folder>) => void;
-  deleteFolder: (id: string) => void;
-  addFile: (file: FileAsset) => void;
-  updateFile: (id: string, updates: Partial<FileAsset>) => void;
-  deleteFile: (id: string) => void; // move to trash
-  permanentDeleteFile: (id: string) => void;
+  addFolder: (folder: Partial<Folder>) => Promise<Folder>;
+  updateFolder: (id: string, updates: Partial<Folder>) => Promise<void>;
+  deleteFolder: (id: string) => Promise<void>;
+  permanentDeleteFolder: (id: string) => Promise<void>;
+  archiveFolder: (id: string) => Promise<void>;
+  restoreFolder: (id: string) => Promise<void>;
+
+  addFileToDB: (file: FileAsset) => Promise<void>;
+  updateFile: (id: string, updates: Partial<FileAsset>) => Promise<void>;
+  deleteFile: (id: string) => Promise<void>; // move to trash
+  restoreFile: (id: string) => Promise<void>;
+  archiveFile: (id: string) => Promise<void>;
+  downloadFile: (file: FileAsset) => Promise<void>;
+  permanentDeleteFile: (id: string) => Promise<void>;
+  emptyTrash: () => Promise<void>;
 }
-
-const MOCK_FOLDERS: Folder[] = [
-  {
-    id: "fld-1",
-    name: "Brand Assets",
-    workspaceId: "ws-1",
-    ownerId: "usr-1",
-    isArchived: false,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    color: "#8b5cf6",
-  },
-  {
-    id: "fld-2",
-    name: "Q3 Campaign",
-    workspaceId: "ws-1",
-    ownerId: "usr-1",
-    isArchived: false,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    color: "#10b981",
-  },
-  {
-    id: "fld-3",
-    name: "Social Media",
-    parentId: "fld-2",
-    workspaceId: "ws-1",
-    ownerId: "usr-1",
-    isArchived: false,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-];
-
-const MOCK_FILES: FileAsset[] = [
-  {
-    id: "file-1",
-    name: "Logo_Primary.png",
-    folderId: "fld-1",
-    workspaceId: "ws-1",
-    ownerId: "usr-1",
-    size: 1024 * 500, // 500KB
-    mimeType: "image/png",
-    extension: "png",
-    url: "#",
-    category: "Brand Assets",
-    tags: ["logo", "branding"],
-    isStarred: true,
-    isArchived: false,
-    inTrash: false,
-    version: 1,
-    lastModifiedById: "usr-1",
-    createdAt: new Date(Date.now() - 86400000 * 5).toISOString(),
-    updatedAt: new Date(Date.now() - 86400000 * 5).toISOString(),
-  },
-  {
-    id: "file-2",
-    name: "Campaign_Brief_Q3.pdf",
-    folderId: "fld-2",
-    workspaceId: "ws-1",
-    ownerId: "usr-2",
-    size: 1024 * 1024 * 2.5, // 2.5MB
-    mimeType: "application/pdf",
-    extension: "pdf",
-    url: "#",
-    category: "Documents",
-    tags: ["strategy", "planning"],
-    isStarred: false,
-    isArchived: false,
-    inTrash: false,
-    version: 3,
-    lastModifiedById: "usr-1",
-    createdAt: new Date(Date.now() - 86400000 * 10).toISOString(),
-    updatedAt: new Date(Date.now() - 86400000 * 2).toISOString(),
-  },
-  {
-    id: "file-3",
-    name: "Instagram_Story_Ad.mp4",
-    folderId: "fld-3",
-    workspaceId: "ws-1",
-    ownerId: "usr-3",
-    size: 1024 * 1024 * 15.2,
-    mimeType: "video/mp4",
-    extension: "mp4",
-    url: "#",
-    category: "Videos",
-    tags: ["social", "ad"],
-    isStarred: false,
-    isArchived: false,
-    inTrash: false,
-    version: 1,
-    lastModifiedById: "usr-3",
-    createdAt: new Date(Date.now() - 3600000).toISOString(),
-    updatedAt: new Date(Date.now() - 3600000).toISOString(),
-  },
-];
 
 const FileContext = createContext<FileContextType | undefined>(undefined);
 
 export function FileProvider({ children }: { children: ReactNode }) {
-  const [folders, setFolders] = useState<Folder[]>(MOCK_FOLDERS);
-  const [files, setFiles] = useState<FileAsset[]>(MOCK_FILES);
+  const { user } = useAuth();
+  const { currentWorkspace } = useWorkspace();
+  const { addNotification } = useCollaboration();
+  const [folders, setFolders] = useState<Folder[]>([]);
+  const [files, setFiles] = useState<FileAsset[]>([]);
 
-  const addFolder = (folder: Folder) => setFolders((prev) => [...prev, folder]);
-  const updateFolder = (id: string, updates: Partial<Folder>) => {
-    setFolders((prev) =>
-      prev.map((f) => (f.id === id ? { ...f, ...updates } : f)),
-    );
-  };
-  const deleteFolder = (id: string) =>
-    setFolders((prev) => prev.filter((f) => f.id !== id));
+  useEffect(() => {
+    if (!user || !currentWorkspace) {
+      setFolders([]);
+      setFiles([]);
+      return;
+    }
 
-  const addFile = (file: FileAsset) => setFiles((prev) => [...prev, file]);
-  const updateFile = (id: string, updates: Partial<FileAsset>) => {
-    setFiles((prev) =>
-      prev.map((f) => (f.id === id ? { ...f, ...updates } : f)),
-    );
+    const workspaceId = currentWorkspace.id;
+
+    const isMainAdmin = user.isSystemAdmin || currentWorkspace.ownerId === user.id;
+
+    const qFolders = query(collection(db, "folders"), where("workspaceId", "==", workspaceId));
+    const qFiles = query(collection(db, "files"), where("workspaceId", "==", workspaceId));
+    
+    const unsubFolders = onSnapshot(qFolders, (snapshot) => {
+      const foldersData: Folder[] = [];
+      snapshot.forEach((doc) => foldersData.push(doc.data() as Folder));
+      setFolders(foldersData);
+    });
+
+    const unsubFiles = onSnapshot(qFiles, (snapshot) => {
+      const filesData: FileAsset[] = [];
+      snapshot.forEach((doc) => filesData.push(doc.data() as FileAsset));
+      setFiles(filesData);
+    });
+
+    return () => {
+      unsubFolders();
+      unsubFiles();
+    };
+  }, [user, currentWorkspace]);
+
+  const logActivity = async (action: string, metadata?: any) => {
+    if (!user) return;
+    try {
+      await addDoc(collection(db, "activities"), {
+        type: action,
+        actorId: user.id,
+        metadata: metadata || null,
+        createdAt: new Date().toISOString(),
+      });
+    } catch (e) {
+      console.error("Failed to log activity:", e);
+    }
   };
-  const deleteFile = (id: string) => {
-    // Soft delete
-    setFiles((prev) =>
-      prev.map((f) => (f.id === id ? { ...f, inTrash: true } : f)),
-    );
+
+  const addFolder = async (folder: Partial<Folder>) => {
+    if (!user) throw new Error("Not authenticated");
+    
+    const newId = `fld-${Date.now()}`;
+    const newFolder: Folder = {
+      folderId: newId,
+      workspaceId: folder.workspaceId || currentWorkspace?.id || "ws-1",
+      projectId: folder.projectId || "",
+      parentFolderId: folder.parentFolderId || "",
+      folderName: folder.folderName || "New Folder",
+      folderColor: folder.folderColor || "",
+      folderIcon: folder.folderIcon || "Folder",
+      description: folder.description || "",
+      createdBy: user.id,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      isArchived: false,
+      isDeleted: false,
+      sortOrder: folder.sortOrder || 0
+    };
+    
+    await setDoc(doc(db, "folders", newId), newFolder);
+    await logActivity("FOLDER_CREATED", { title: newFolder.folderName });
+    return newFolder;
   };
-  const permanentDeleteFile = (id: string) => {
-    setFiles((prev) => prev.filter((f) => f.id !== id));
+
+  const updateFolder = async (id: string, updates: Partial<Folder>) => {
+    await updateDoc(doc(db, "folders", id), {
+      ...updates,
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  const deleteFolder = async (id: string) => {
+    await updateDoc(doc(db, "folders", id), {
+      isDeleted: true,
+      updatedAt: new Date().toISOString()
+    });
+  };
+  const permanentDeleteFolder = async (id: string) => {
+    await deleteDoc(doc(db, "folders", id));
+  };
+
+  const archiveFolder = async (id: string) => {
+    await updateDoc(doc(db, "folders", id), {
+      isArchived: true,
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  const restoreFolder = async (id: string) => {
+    await updateDoc(doc(db, "folders", id), {
+      isArchived: false,
+      isDeleted: false,
+      updatedAt: new Date().toISOString()
+    });
+  };
+
+  const addFileToDB = async (file: FileAsset) => {
+    if (!user) throw new Error("Not authenticated");
+    await setDoc(doc(db, "files", file.id), file);
+    await logActivity("FILE_UPLOADED", { filename: file.name });
+    
+    if (file.projectId) {
+      const projSnap = await getDoc(doc(db, "projects", file.projectId));
+      if (projSnap.exists()) {
+        const pData = projSnap.data();
+        if (pData.memberIds) {
+          for (const memberId of pData.memberIds) {
+            if (memberId !== user.id) {
+              await addNotification(
+                memberId,
+                "FILE_UPLOADED",
+                "New File Uploaded",
+                `A new file "${file.name}" was uploaded to project ${pData.name}`,
+                `/projects/${file.projectId}/files`,
+                user.id
+              );
+            }
+          }
+        }
+      }
+    }
+  };
+
+  const updateFile = async (id: string, updates: Partial<FileAsset>) => {
+    await updateDoc(doc(db, "files", id), {
+      ...updates,
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  const deleteFile = async (id: string) => {
+    // Soft delete to trash
+    const file = files.find(f => f.id === id);
+    await updateDoc(doc(db, "files", id), {
+      inTrash: true,
+      deletedAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+    if (file) {
+      await logActivity("FILE_DELETED", { filename: file.name });
+    }
+  };
+
+  const restoreFile = async (id: string) => {
+    await updateDoc(doc(db, "files", id), {
+      inTrash: false,
+      deletedAt: null,
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  const archiveFile = async (id: string) => {
+    await updateDoc(doc(db, "files", id), {
+      isArchived: true,
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  const downloadFile = async (file: FileAsset) => {
+    if (file.url) {
+      window.open(file.url, "_blank");
+    }
+  };
+
+  const permanentDeleteFile = async (id: string) => {
+    const file = files.find(f => f.id === id);
+    if (file) {
+      if (file.storageUrl) {
+        try {
+          const fileRef = ref(storage, file.storageUrl);
+          await deleteObject(fileRef);
+        } catch (e) {
+          console.error("Error deleting file from storage", e);
+        }
+      }
+      await deleteDoc(doc(db, "files", id));
+    }
+  };
+
+  const emptyTrash = async () => {
+    const trashedFiles = files.filter(f => f.inTrash);
+    for (const f of trashedFiles) {
+      await permanentDeleteFile(f.id);
+    }
   };
 
   return (
@@ -148,10 +238,17 @@ export function FileProvider({ children }: { children: ReactNode }) {
         addFolder,
         updateFolder,
         deleteFolder,
-        addFile,
+    archiveFolder,
+    permanentDeleteFolder,
+        restoreFolder,
+        addFileToDB,
         updateFile,
         deleteFile,
+        restoreFile,
+        archiveFile,
+        downloadFile,
         permanentDeleteFile,
+        emptyTrash,
       }}
     >
       {children}
@@ -166,3 +263,4 @@ export function useFile() {
   }
   return context;
 }
+

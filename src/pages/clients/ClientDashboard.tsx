@@ -1,5 +1,5 @@
 import React from "react";
-import { Client } from "../../types";
+import type { Client } from "../../types";
 import { useClient } from "../../contexts/ClientContext";
 import {
   FolderKanban,
@@ -22,43 +22,43 @@ export function ClientDashboard({ client }: { client: Client }) {
   return (
     <div className="p-8 space-y-6 max-w-7xl mx-auto">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+        <div className="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
           <div className="flex items-center gap-3 text-gray-500 mb-2">
             <FolderKanban className="w-5 h-5 text-blue-500" />
             <span className="text-sm font-medium">Active Projects</span>
           </div>
-          <p className="text-2xl font-bold text-gray-900">3</p>
+          <p className="text-2xl font-bold text-gray-900 dark:text-gray-50">3</p>
         </div>
-        <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+        <div className="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
           <div className="flex items-center gap-3 text-gray-500 mb-2">
             <FileText className="w-5 h-5 text-purple-500" />
             <span className="text-sm font-medium">Deliverables</span>
           </div>
-          <p className="text-2xl font-bold text-gray-900">
+          <p className="text-2xl font-bold text-gray-900 dark:text-gray-50">
             {clientDeliverables.length}
           </p>
         </div>
-        <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+        <div className="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
           <div className="flex items-center gap-3 text-gray-500 mb-2">
             <Clock className="w-5 h-5 text-amber-500" />
             <span className="text-sm font-medium">Pending Approvals</span>
           </div>
-          <p className="text-2xl font-bold text-gray-900">
+          <p className="text-2xl font-bold text-gray-900 dark:text-gray-50">
             {pendingApprovals.length}
           </p>
         </div>
-        <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+        <div className="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
           <div className="flex items-center gap-3 text-gray-500 mb-2">
             <Activity className="w-5 h-5 text-emerald-500" />
             <span className="text-sm font-medium">Health Score</span>
           </div>
-          <p className="text-2xl font-bold text-gray-900">98%</p>
+          <p className="text-2xl font-bold text-gray-900 dark:text-gray-50">98%</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-          <h3 className="text-base font-semibold text-gray-900 mb-4">
+        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm p-6">
+          <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-4">
             Recent Activity
           </h3>
           <div className="space-y-4">
@@ -67,7 +67,7 @@ export function ClientDashboard({ client }: { client: Client }) {
                 <CheckCircle2 className="w-4 h-4 text-blue-500" />
               </div>
               <div>
-                <p className="text-sm text-gray-900">
+                <p className="text-sm text-gray-900 dark:text-gray-50">
                   Project <span className="font-medium">Website Redesign</span>{" "}
                   marked as completed.
                 </p>
@@ -79,7 +79,7 @@ export function ClientDashboard({ client }: { client: Client }) {
                 <Clock className="w-4 h-4 text-amber-500" />
               </div>
               <div>
-                <p className="text-sm text-gray-900">
+                <p className="text-sm text-gray-900 dark:text-gray-50">
                   Client requested revision on{" "}
                   <span className="font-medium">Q3 Product Strategy</span>.
                 </p>
@@ -91,8 +91,8 @@ export function ClientDashboard({ client }: { client: Client }) {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-          <h3 className="text-base font-semibold text-gray-900 mb-4">
+        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm p-6">
+          <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50 mb-4">
             Assigned Team
           </h3>
           <div className="space-y-4">
@@ -100,7 +100,7 @@ export function ClientDashboard({ client }: { client: Client }) {
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-gray-200"></div>
                 <div>
-                  <p className="text-sm font-medium text-gray-900">
+                  <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
                     Sarah Jenkins
                   </p>
                   <p className="text-xs text-gray-500">Account Manager</p>
@@ -114,7 +114,7 @@ export function ClientDashboard({ client }: { client: Client }) {
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-gray-200"></div>
                 <div>
-                  <p className="text-sm font-medium text-gray-900">
+                  <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
                     David Chen
                   </p>
                   <p className="text-xs text-gray-500">Lead Designer</p>

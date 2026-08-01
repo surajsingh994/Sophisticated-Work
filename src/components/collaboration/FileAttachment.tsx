@@ -1,6 +1,6 @@
 import React, { useRef } from "react";
 import { useCollaboration } from "../../contexts/CollaborationContext";
-import { Attachment } from "../../types";
+import type { Attachment } from "../../types";
 import { Button } from "../ui/button";
 import {
   Paperclip,
@@ -52,7 +52,7 @@ export function FileAttachmentList({ taskId }: FileAttachmentListProps) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-gray-900 font-semibold">
+        <div className="flex items-center gap-2 text-gray-900 dark:text-gray-50 font-semibold">
           <Paperclip className="w-4 h-4 text-gray-500" /> Attachments
         </div>
         <Button
@@ -75,11 +75,11 @@ export function FileAttachmentList({ taskId }: FileAttachmentListProps) {
 
       {attachments.length === 0 ? (
         <div
-          className="border-2 border-dashed border-gray-200 rounded-xl p-8 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-gray-50 transition-colors"
+          className="border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-xl p-8 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-gray-50 dark:bg-gray-800 transition-colors"
           onClick={() => fileInputRef.current?.click()}
         >
           <UploadCloud className="w-8 h-8 text-gray-300 mb-2" />
-          <p className="text-sm font-medium text-gray-900">
+          <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
             Drag & drop files here
           </p>
           <p className="text-xs text-gray-500">or click to browse</p>
@@ -92,14 +92,14 @@ export function FileAttachmentList({ taskId }: FileAttachmentListProps) {
             return (
               <div
                 key={attachment.id}
-                className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg hover:border-gray-300 transition-colors group bg-white"
+                className="flex items-center gap-3 p-3 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-gray-300 dark:border-gray-600 transition-colors group bg-white dark:bg-gray-900"
               >
-                <div className="w-10 h-10 rounded bg-gray-100 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded bg-gray-100 dark:bg-gray-800 flex items-center justify-center shrink-0">
                   <Icon className="w-5 h-5 text-gray-500" />
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate">
+                  <p className="text-sm font-medium text-gray-900 dark:text-gray-50 truncate">
                     {attachment.filename}
                   </p>
                   <div className="flex items-center gap-2 text-xs text-gray-500 mt-0.5">
@@ -117,7 +117,7 @@ export function FileAttachmentList({ taskId }: FileAttachmentListProps) {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 text-gray-500 hover:text-gray-900 rounded"
+                    className="h-7 w-7 text-gray-500 hover:text-gray-900 dark:text-gray-50 rounded"
                     asChild
                   >
                     <a

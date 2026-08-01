@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { margin: 0; padding: 0; }
+  .header { height: 60px; background: red; position: sticky; top: 0; }
+  .scroll-container { height: 300px; overflow-y: auto; padding: 32px; background: #eee; }
+  .wrapper { margin: -32px -32px 0; background: yellow; min-height: 800px; }
+  .sticky-child { position: sticky; top: 0; height: 50px; background: blue; color: white; }
+  .content { padding: 32px; }
+</style>
+</head>
+<body>
+  <div class="header">Global Header</div>
+  <div class="scroll-container">
+    <div class="wrapper">
+      <div class="sticky-child">Sticky Child</div>
+      <div class="content">
+        <p>Scroll down...</p>
+        <div style="height: 1000px"></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

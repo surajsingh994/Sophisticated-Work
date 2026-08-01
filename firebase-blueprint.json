@@ -1,0 +1,25 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile document",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "jobTitle": { "type": "string" },
+        "department": { "type": "string" },
+        "timeZone": { "type": "string" },
+        "language": { "type": "string" },
+        "themePreference": { "type": "string" }
+      },
+      "required": ["name", "email", "timeZone", "language", "themePreference"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Stores user profile information"
+    }
+  }
+}

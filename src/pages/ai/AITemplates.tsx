@@ -29,7 +29,7 @@ export function AITemplates() {
     <div className="space-y-6 animate-in fade-in duration-300">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">AI Templates</h2>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-gray-50">AI Templates</h2>
           <p className="text-sm text-gray-500 mt-1">
             Pre-built workflows to automate complex tasks.
           </p>
@@ -39,7 +39,7 @@ export function AITemplates() {
           <input
             type="text"
             placeholder="Search templates..."
-            className="pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 w-full sm:w-72 bg-white"
+            className="pl-9 pr-4 py-2 text-sm border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 w-full sm:w-72 bg-white dark:bg-gray-900"
           />
         </div>
       </div>
@@ -48,19 +48,19 @@ export function AITemplates() {
         {templates.map((template) => (
           <div
             key={template.id}
-            className="bg-white rounded-xl border border-gray-200 p-6 hover:shadow-md transition-all group flex flex-col h-full cursor-pointer"
+            className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-6 hover:shadow-md transition-all group flex flex-col h-full cursor-pointer"
           >
-            <div className="w-12 h-12 rounded-xl bg-gray-50 flex items-center justify-center mb-4 border border-gray-100 group-hover:scale-110 transition-transform">
+            <div className="w-12 h-12 rounded-xl bg-gray-50 dark:bg-gray-800 flex items-center justify-center mb-4 border border-gray-100 group-hover:scale-110 transition-transform">
               {getIcon(template.icon)}
             </div>
-            <h3 className="text-base font-bold text-gray-900 mb-2">
+            <h3 className="text-base font-bold text-gray-900 dark:text-gray-50 mb-2">
               {template.title}
             </h3>
             <p className="text-sm text-gray-500 mb-6 flex-1 leading-relaxed">
               {template.description}
             </p>
             <div className="flex items-center justify-between mt-auto">
-              <span className="text-xs font-medium bg-gray-100 text-gray-600 px-2 py-1 rounded">
+              <span className="text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded">
                 {template.category}
               </span>
               <Button

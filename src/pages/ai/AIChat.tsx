@@ -22,17 +22,22 @@ export function AIChat() {
   const [isTyping, setIsTyping] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  const conversation = activeConversation || createConversation();
+  const conversation = activeConversation;
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [conversation?.messages, isTyping]);
 
-  const handleSend = () => {
-    if (!input.trim() || !conversation) return;
+  const handleSend = async () => {
+    if (!input.trim()) return;
 
-    addMessage(conversation.id, {
-      id: Math.random().toString(36).substr(2, 9),
+    let targetConv = conversation;
+    if (!targetConv) {
+      targetConv = await createConversation();
+    }
+    if (!targetConv) return;
+
+    addMessage(targetConv.id, {
       role: "user",
       content: input,
       timestamp: new Date().toISOString(),
@@ -43,13 +48,14 @@ export function AIChat() {
 
     // Mock response
     setTimeout(() => {
-      addMessage(conversation.id, {
-        id: Math.random().toString(36).substr(2, 9),
-        role: "assistant",
-        content:
-          "I understand. Let me help you with that. Here is a summary of the current project status based on your request:\n\n*   **Total Tasks**: 24\n*   **Completed**: 12\n*   **At Risk**: 3\n\nIs there anything specific you would like me to adjust?",
-        timestamp: new Date().toISOString(),
-      });
+      if (targetConv) {
+        addMessage(targetConv.id, {
+          role: "assistant",
+          content:
+            "I understand. Let me help you with that. Here is a summary of the current project status based on your request:\n\n*   **Total Tasks**: 24\n*   **Completed**: 12\n*   **At Risk**: 3\n\nIs there anything specific you would like me to adjust?",
+          timestamp: new Date().toISOString(),
+        });
+      }
       setIsTyping(false);
     }, 1500);
   };
@@ -62,15 +68,15 @@ export function AIChat() {
   };
 
   return (
-    <div className="flex h-[calc(100vh-14rem)] bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden animate-in fade-in duration-300 relative">
+    <div className="flex h-[calc(100vh-14rem)] bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden animate-in fade-in duration-300 relative">
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <div className="h-14 border-b border-gray-100 flex items-center justify-between px-6 shrink-0 bg-white z-10">
+        <div className="h-14 border-b border-gray-100 flex items-center justify-between px-6 shrink-0 bg-white dark:bg-gray-900 z-10">
           <div className="flex items-center gap-3">
-            <h2 className="font-semibold text-gray-900">
-              {conversation.title}
+            <h2 className="font-semibold text-gray-900 dark:text-gray-50">
+              {conversation?.title || "New Conversation"}
             </h2>
-            <span className="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-500 flex items-center gap-1">
+            <span className="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-500 flex items-center gap-1">
               <Sparkles className="w-3 h-3" /> GPT-4 Enterprise
             </span>
           </div>
@@ -84,8 +90,8 @@ export function AIChat() {
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-gray-50/30">
-          {conversation.messages.map((msg) => (
+        <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-gray-50 dark:bg-gray-800/30">
+          {conversation?.messages?.map((msg) => (
             <div
               key={msg.id}
               className={cn(
@@ -112,7 +118,7 @@ export function AIChat() {
                   "px-5 py-4 rounded-2xl text-sm shadow-sm",
                   msg.role === "user"
                     ? "bg-primary-600 text-white rounded-tr-sm"
-                    : "bg-white border border-gray-200 text-gray-800 rounded-tl-sm",
+                    : "bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 rounded-tl-sm",
                 )}
               >
                 {msg.role === "assistant" ? (
@@ -144,7 +150,7 @@ export function AIChat() {
               <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-700 flex items-center justify-center shrink-0 mt-1">
                 <Bot className="w-5 h-5" />
               </div>
-              <div className="px-5 py-4 rounded-2xl text-sm bg-white border border-gray-200 text-gray-800 rounded-tl-sm flex items-center gap-1.5 shadow-sm">
+              <div className="px-5 py-4 rounded-2xl text-sm bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 rounded-tl-sm flex items-center gap-1.5 shadow-sm">
                 <div className="w-1.5 h-1.5 rounded-full bg-primary-400 animate-bounce"></div>
                 <div
                   className="w-1.5 h-1.5 rounded-full bg-primary-400 animate-bounce"
@@ -160,10 +166,10 @@ export function AIChat() {
           <div ref={bottomRef} />
         </div>
 
-        <div className="p-4 bg-white border-t border-gray-200 shrink-0">
+        <div className="p-4 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 shrink-0">
           <div className="max-w-4xl mx-auto relative">
             <div className="absolute top-[-40px] left-0 flex gap-2">
-              <button className="text-xs bg-white border border-gray-200 shadow-sm rounded-full px-3 py-1.5 text-gray-600 hover:bg-gray-50 flex items-center gap-1.5 transition-colors">
+              <button className="text-xs bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 shadow-sm rounded-full px-3 py-1.5 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:bg-gray-800 flex items-center gap-1.5 transition-colors">
                 <Command className="w-3 h-3" /> Type / for commands
               </button>
             </div>
@@ -172,14 +178,14 @@ export function AIChat() {
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Ask anything or use / to select context..."
-              className="w-full pl-4 pr-24 py-3.5 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white resize-none h-14 min-h-[56px] text-sm"
+              className="w-full pl-4 pr-24 py-3.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white dark:bg-gray-900 resize-none h-14 min-h-[56px] text-sm"
               rows={1}
             />
             <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-10 w-10 text-gray-400 hover:text-gray-600"
+                className="h-10 w-10 text-gray-400 hover:text-gray-600 dark:text-gray-400"
               >
                 <Paperclip className="w-5 h-5" />
               </Button>
@@ -202,13 +208,13 @@ export function AIChat() {
       </div>
 
       {/* Context Sidebar (Optional internal sidebar for Chat) */}
-      <div className="hidden lg:block w-72 border-l border-gray-200 bg-white p-4 overflow-y-auto">
+      <div className="hidden lg:block w-72 border-l border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4 overflow-y-auto">
         <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">
           Workspace Context
         </h3>
         <div className="space-y-4">
-          <div className="p-3 bg-gray-50 border border-gray-100 rounded-lg">
-            <h4 className="text-sm font-medium text-gray-900 mb-2 flex items-center gap-2">
+          <div className="p-3 bg-gray-50 dark:bg-gray-800 border border-gray-100 rounded-lg">
+            <h4 className="text-sm font-medium text-gray-900 dark:text-gray-50 mb-2 flex items-center gap-2">
               <Hash className="w-4 h-4 text-primary-500" /> Current Context
             </h4>
             <p className="text-xs text-gray-500">
@@ -217,7 +223,7 @@ export function AIChat() {
             <Button
               variant="outline"
               size="sm"
-              className="w-full mt-3 bg-white text-xs h-7"
+              className="w-full mt-3 bg-white dark:bg-gray-900 text-xs h-7"
             >
               Change Context
             </Button>

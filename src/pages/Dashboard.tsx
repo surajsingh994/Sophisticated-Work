@@ -1,22 +1,33 @@
 import React from "react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../components/ui/card";
-import { Button } from "../components/ui/button";
-import { Plus, CheckCircle2, Clock, Pin, MoreHorizontal } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useWorkspace } from "../contexts/WorkspaceContext";
-
-import { useNavigate } from "react-router-dom";
+import { useAdmin } from "../contexts/AdminContext";
+import { CustomizableDashboard } from "../components/dashboard/CustomizableDashboard";
+import { AIDailyBrief } from "../components/dashboard/AIDailyBrief";
+import { useCollaboration } from "../contexts/CollaborationContext";
+import { Megaphone, X } from "lucide-react";
+import { Button } from "../components/ui/button";
+import { formatDistanceToNow } from "date-fns";
+import { cn } from "../lib/utils";
+import { useState, useMemo } from "react";
 
 export function Dashboard() {
   const { user } = useAuth();
   const { currentWorkspace } = useWorkspace();
-  const navigate = useNavigate();
+  const { announcements, unreadCount } = useCollaboration();
+  const [dismissedAnnouncements, setDismissedAnnouncements] = useState<Set<string>>(new Set());
+
+  const activeAnnouncements = useMemo(() => {
+    return (announcements || []).filter(a => 
+      !a.isArchived && 
+      (!a.expiresAt || new Date(a.expiresAt) > new Date()) &&
+      !dismissedAnnouncements.has(a.id)
+    ).sort((a, b) => {
+      if (a.isPinned && !b.isPinned) return -1;
+      if (!a.isPinned && b.isPinned) return 1;
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+  }, [announcements, dismissedAnnouncements]);
 
   const greeting = () => {
     const hour = new Date().getHours();
@@ -25,150 +36,96 @@ export function Dashboard() {
     return "Good evening";
   };
 
+  React.useEffect(() => {
+    console.info(`[Startup] ${Date.now()} Dashboard Rendered`);
+  }, []);
+
+  const { hasPermission } = useAdmin();
+
+  if (!currentWorkspace) {
+    return (
+      <div className="min-h-[50vh] flex flex-col items-center justify-center p-8 text-center animate-in fade-in duration-500">
+        <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-6">
+          <Megaphone className="w-8 h-8 text-gray-400" />
+        </div>
+        <h2 className="text-xl font-bold text-gray-900 dark:text-gray-50 mb-2">
+          You have not been assigned to a workspace yet.
+        </h2>
+        <p className="text-gray-500 max-w-md mx-auto">
+          Please contact your administrator to be added to a workspace.
+        </p>
+      </div>
+    );
+  }
+
   return (
-    <div className="max-w-6xl mx-auto space-y-8 pb-20 animate-in fade-in duration-500">
+    <div className="max-w-7xl mx-auto space-y-8 pb-20 animate-in fade-in duration-500">
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900 mb-1">
-            {greeting()}, {user?.name?.split(" ")[0]}
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-50 mb-1">
+            {greeting()}, {user?.name?.split(" ")?.[0]}
           </h1>
           <p className="text-gray-500 text-sm">
-            Here's what's happening in {currentWorkspace?.name}.
+            Here's your personal dashboard for {currentWorkspace?.name}.
           </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Button onClick={() => navigate("/projects")} className="shadow-sm">
-            <Plus className="w-4 h-4 mr-2" />
-            New Project
-          </Button>
         </div>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-        <div className="md:col-span-8 space-y-6">
-          <section>
-            <h2 className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-primary-500" />
-              Getting Started
-            </h2>
-            <Card className="bg-gradient-to-br from-primary-500 to-primary-700 text-white border-0 shadow-md">
-              <CardContent className="p-6">
-                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-                  <div>
-                    <div className="mb-4">
-                      <img
-                        src="https://sm-agency.in/Sophisticated_Logo.png"
-                        alt="Sophisticated"
-                        className="h-8 w-auto object-contain bg-white/90 p-1 rounded-md"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src =
-                            "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0iI2YxZjVmOSIvPjwvc3ZnPg==";
-                        }}
-                      />
-                    </div>
-                    <h3 className="text-xl font-bold mb-2 text-white">
-                      Welcome
-                    </h3>
-                    <p className="text-primary-100 text-sm max-w-lg leading-relaxed">
-                      Your new command center for managing projects, tasks, and
-                      teams. Let's get your workspace set up for success.
-                    </p>
-                  </div>
-                  <div className="shrink-0 bg-white/10 rounded-lg p-4 w-full md:w-auto text-sm">
-                    <div className="flex items-center gap-3 mb-2 opacity-100">
-                      <CheckCircle2 className="w-4 h-4 fill-white text-primary-600" />
-                      <span>Create workspace</span>
-                    </div>
-                    <div className="flex items-center gap-3 mb-2 opacity-70">
-                      <div className="w-4 h-4 rounded-full border-2 border-primary-200" />
-                      <span>Invite team members</span>
-                    </div>
-                    <div className="flex items-center gap-3 opacity-70">
-                      <div className="w-4 h-4 rounded-full border-2 border-primary-200" />
-                      <span>Create first project</span>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </section>
+      <AIDailyBrief />
 
-          <section>
-            <h2 className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <Pin className="w-4 h-4 text-gray-500" />
-              Pinned Projects
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className="group relative bg-white border border-dashed border-gray-200 rounded-xl p-6 flex flex-col items-center justify-center text-center hover:border-solid hover:border-gray-300 hover:shadow-sm transition-all cursor-pointer h-32"
-                >
-                  <Plus className="w-6 h-6 text-gray-400 group-hover:text-primary-500 transition-colors mb-2" />
-                  <span className="text-sm font-medium text-gray-500 group-hover:text-gray-900">
-                    Pin a project
+      {/* Announcements */}
+      {activeAnnouncements.length > 0 && (
+        <div className="space-y-3">
+          {activeAnnouncements.map(announcement => (
+            <div 
+              key={announcement.id} 
+              className={cn(
+                "rounded-lg p-4 flex gap-4 items-start shadow-sm border",
+                announcement.isPinned 
+                  ? "bg-indigo-50 border-indigo-100" 
+                  : "bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700"
+              )}
+            >
+              <div className={cn(
+                "w-10 h-10 rounded-full flex items-center justify-center shrink-0",
+                announcement.isPinned ? "bg-indigo-100 text-indigo-600" : "bg-gray-100 dark:bg-gray-800 text-gray-500"
+              )}>
+                <Megaphone className="w-5 h-5" />
+              </div>
+              <div className="flex-1 min-w-0 pt-0.5">
+                <div className="flex items-center gap-2 mb-1">
+                  <h3 className={cn("text-sm font-semibold", announcement.isPinned ? "text-indigo-900" : "text-gray-900 dark:text-gray-50")}>
+                    {announcement.title}
+                  </h3>
+                  {announcement.isPinned && (
+                    <span className="px-2 py-0.5 text-[10px] font-medium bg-indigo-200 text-indigo-800 rounded-full">
+                      Pinned
+                    </span>
+                  )}
+                  <span className="text-xs text-gray-500 ml-auto">
+                    {formatDistanceToNow(new Date(announcement.createdAt), { addSuffix: true })}
                   </span>
                 </div>
-              ))}
-            </div>
-          </section>
-        </div>
-
-        <div className="md:col-span-4 space-y-6">
-          <section>
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-gray-900">My Tasks</h2>
+                <p className={cn("text-sm line-clamp-2", announcement.isPinned ? "text-indigo-700" : "text-gray-600 dark:text-gray-400")}>
+                  {announcement.content}
+                </p>
+              </div>
               <Button
                 variant="ghost"
-                size="sm"
-                className="h-8 text-xs text-gray-500"
-                onClick={() => navigate("/tasks")}
+                size="icon"
+                className="shrink-0 -mr-2 -mt-2 text-gray-400 hover:text-gray-700 dark:text-gray-300"
+                onClick={() => setDismissedAnnouncements(prev => new Set([...prev, announcement.id]))}
               >
-                View All
+                <X className="w-4 h-4" />
               </Button>
             </div>
-            <Card className="shadow-sm">
-              <CardContent className="p-0">
-                <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
-                  <div className="w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center mb-3">
-                    <CheckSquare className="w-5 h-5 text-gray-400" />
-                  </div>
-                  <h3 className="text-sm font-semibold text-gray-900">
-                    You're all caught up!
-                  </h3>
-                  <p className="text-xs text-gray-500 mt-1 mb-4">
-                    No tasks due soon.
-                  </p>
-                  <Button variant="outline" size="sm" className="shadow-sm" onClick={() => navigate("/tasks")}>
-                    Go to My Tasks
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </section>
+          ))}
         </div>
-      </div>
+      )}
+
+      {/* Customizable Dashboard System */}
+      <CustomizableDashboard />
     </div>
   );
 }
 
-// Temporary inline check square icon to avoid adding another import
-function CheckSquare(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <polyline points="9 11 12 14 22 4" />
-      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-    </svg>
-  );
-}

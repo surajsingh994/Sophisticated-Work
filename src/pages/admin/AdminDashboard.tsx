@@ -20,6 +20,16 @@ import { cn } from "../../lib/utils";
 export function AdminDashboard() {
   const { users, workspaces, securityEvents, organization } = useAdmin();
 
+  if (!organization) {
+    return (
+      <div className="p-8 max-w-7xl mx-auto flex items-center justify-center h-64">
+        <div className="text-sm text-gray-500 font-medium animate-pulse">
+          Retrieving real-time telemetry metrics...
+        </div>
+      </div>
+    );
+  }
+
   const activeUsers = users.filter((u) => u.status === "ACTIVE").length;
   const highRiskEvents = securityEvents.filter(
     (e) => e.riskLevel === "HIGH",
@@ -68,7 +78,7 @@ export function AdminDashboard() {
     <div className="p-8 max-w-7xl mx-auto space-y-8 animate-in fade-in duration-300">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">System Health</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-50">System Health</h1>
           <p className="text-sm text-gray-500 mt-1">
             Platform monitoring and metrics for {organization.name}.
           </p>
@@ -88,7 +98,7 @@ export function AdminDashboard() {
         {stats.map((stat, i) => (
           <div
             key={i}
-            className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm"
+            className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm"
           >
             <div className="flex items-center justify-between mb-4">
               <div
@@ -118,7 +128,7 @@ export function AdminDashboard() {
               </div>
             </div>
             <h3 className="text-sm font-medium text-gray-500">{stat.label}</h3>
-            <p className="text-2xl font-bold text-gray-900 mt-1">
+            <p className="text-2xl font-bold text-gray-900 dark:text-gray-50 mt-1">
               {stat.value}
             </p>
           </div>
@@ -126,8 +136,8 @@ export function AdminDashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-6">
+        <div className="lg:col-span-2 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm p-6">
+          <h3 className="text-lg font-bold text-gray-900 dark:text-gray-50 mb-6">
             Platform Activity
           </h3>
           <div className="h-64 flex items-end gap-2">
@@ -135,7 +145,7 @@ export function AdminDashboard() {
             {Array.from({ length: 24 }).map((_, i) => (
               <div
                 key={i}
-                className="flex-1 bg-gray-100 rounded-t-sm hover:bg-gray-200 transition-colors relative group"
+                className="flex-1 bg-gray-100 dark:bg-gray-800 rounded-t-sm hover:bg-gray-200 transition-colors relative group"
                 style={{ height: `${Math.floor(Math.random() * 60) + 20}%` }}
               >
                 <div className="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs py-1 px-2 rounded pointer-events-none whitespace-nowrap z-10 transition-opacity">
@@ -153,56 +163,56 @@ export function AdminDashboard() {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-6">
+        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm p-6">
+          <h3 className="text-lg font-bold text-gray-900 dark:text-gray-50 mb-6">
             Infrastructure
           </h3>
           <div className="space-y-6">
             <div>
               <div className="flex justify-between text-sm mb-2">
-                <span className="flex items-center gap-2 text-gray-700 font-medium">
+                <span className="flex items-center gap-2 text-gray-700 dark:text-gray-300 font-medium">
                   <Server className="w-4 h-4 text-gray-400" /> API Servers
                 </span>
                 <span className="text-gray-500">4 / 4 Online</span>
               </div>
-              <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+              <div className="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                 <div className="h-full bg-emerald-500 w-full"></div>
               </div>
             </div>
 
             <div>
               <div className="flex justify-between text-sm mb-2">
-                <span className="flex items-center gap-2 text-gray-700 font-medium">
+                <span className="flex items-center gap-2 text-gray-700 dark:text-gray-300 font-medium">
                   <Database className="w-4 h-4 text-gray-400" /> Database
                   Cluster
                 </span>
                 <span className="text-gray-500">68% Load</span>
               </div>
-              <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+              <div className="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                 <div className="h-full bg-blue-500 w-[68%]"></div>
               </div>
             </div>
 
             <div>
               <div className="flex justify-between text-sm mb-2">
-                <span className="flex items-center gap-2 text-gray-700 font-medium">
+                <span className="flex items-center gap-2 text-gray-700 dark:text-gray-300 font-medium">
                   <HardDrive className="w-4 h-4 text-gray-400" /> Storage Block
                 </span>
                 <span className="text-gray-500">1.2 TB / 2.0 TB</span>
               </div>
-              <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+              <div className="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                 <div className="h-full bg-purple-500 w-[60%]"></div>
               </div>
             </div>
 
             <div>
               <div className="flex justify-between text-sm mb-2">
-                <span className="flex items-center gap-2 text-gray-700 font-medium">
+                <span className="flex items-center gap-2 text-gray-700 dark:text-gray-300 font-medium">
                   <Globe className="w-4 h-4 text-gray-400" /> CDN Edge Nodes
                 </span>
                 <span className="text-gray-500">100% Hit Rate</span>
               </div>
-              <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+              <div className="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                 <div className="h-full bg-emerald-500 w-[100%]"></div>
               </div>
             </div>

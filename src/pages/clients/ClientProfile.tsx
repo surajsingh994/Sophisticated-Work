@@ -44,22 +44,22 @@ export function ClientProfile() {
   ];
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-white">
+    <div className="flex-1 flex flex-col h-full bg-white dark:bg-gray-900">
       {/* Header Profile Section */}
-      <div className="px-8 pt-6 pb-0 border-b border-gray-200">
+      <div className="px-8 pt-6 pb-0 border-b border-gray-200 dark:border-gray-700">
         <button
           onClick={() => navigate("/clients")}
-          className="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-900 mb-6 transition-colors"
+          className="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-900 dark:text-gray-50 mb-6 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" /> Back to Clients
         </button>
 
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 mb-8">
           <div className="flex items-center gap-5">
-            <div className="w-20 h-20 rounded-2xl bg-gray-100 flex items-center justify-center border border-gray-200 text-3xl font-bold text-gray-600 shadow-sm">
+            <div className="w-20 h-20 rounded-2xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center border border-gray-200 dark:border-gray-700 text-3xl font-bold text-gray-600 dark:text-gray-400 shadow-sm">
               {client.logoUrl ? (
                 <img
-                  src={client.logoUrl}
+                  src={client.logoUrl || undefined}
                   alt={client.name}
                   className="w-full h-full object-cover rounded-2xl"
                 />
@@ -69,7 +69,7 @@ export function ClientProfile() {
             </div>
             <div>
               <div className="flex items-center gap-3">
-                <h1 className="text-2xl font-bold text-gray-900">
+                <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-50">
                   {client.name}
                 </h1>
                 <span
@@ -79,7 +79,7 @@ export function ClientProfile() {
                       ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                       : client.status === "PROSPECTIVE"
                         ? "bg-blue-50 text-blue-700 border-blue-200"
-                        : "bg-gray-50 text-gray-600 border-gray-200",
+                        : "bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700",
                   )}
                 >
                   {client.status.charAt(0) +
@@ -101,13 +101,13 @@ export function ClientProfile() {
               <ExternalLink className="w-4 h-4" /> Client Portal
             </Button>
             <Button variant="outline" size="icon" className="shrink-0">
-              <Settings className="w-4 h-4 text-gray-600" />
+              <Settings className="w-4 h-4 text-gray-600 dark:text-gray-400" />
             </Button>
           </div>
         </div>
 
         {/* Quick Meta Info */}
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 mb-8 text-sm text-gray-600">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 mb-8 text-sm text-gray-600 dark:text-gray-400">
           {client.website && (
             <div className="flex items-center gap-2">
               <Globe className="w-4 h-4 text-gray-400" />
@@ -156,7 +156,7 @@ export function ClientProfile() {
                   "pb-4 text-sm font-medium border-b-2 transition-colors",
                   isActive
                     ? "border-[#067400] text-[#067400]"
-                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300",
+                    : "border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:border-gray-600",
                 )}
               >
                 {tab.label}
@@ -166,7 +166,7 @@ export function ClientProfile() {
         </div>
       </div>
 
-      <div className="flex-1 overflow-auto bg-gray-50/30">
+      <div className="flex-1 overflow-auto bg-gray-50 dark:bg-gray-800/30">
         <Routes>
           <Route index element={<ClientDashboard client={client} />} />
           <Route

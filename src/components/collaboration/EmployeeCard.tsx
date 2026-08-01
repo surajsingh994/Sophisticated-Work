@@ -1,5 +1,5 @@
 import React from "react";
-import { Employee } from "../../types";
+import type { Employee } from "../../types";
 import { useOrganization } from "../../contexts/OrganizationContext";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Mail, MapPin, Phone, Briefcase } from "lucide-react";
@@ -19,7 +19,7 @@ export function EmployeeCard({ employee, viewMode }: EmployeeCardProps) {
   const department = employee.departmentId
     ? getDepartment(employee.departmentId)
     : undefined;
-  const teams = getEmployeeTeams(employee.id);
+  const teams = getEmployeeTeams(employee.userId);
 
   const getAvailabilityColor = (status: string) => {
     switch (status) {
@@ -44,11 +44,11 @@ export function EmployeeCard({ employee, viewMode }: EmployeeCardProps) {
     return (
       <div
         onClick={() => navigate(`/teams/employee/${employee.id}`)}
-        className="flex items-center gap-4 p-4 bg-white border border-gray-200 rounded-xl hover:border-primary-300 hover:shadow-md transition-all cursor-pointer group"
+        className="flex items-center gap-4 p-4 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl hover:border-primary-300 hover:shadow-md transition-all cursor-pointer group"
       >
         <div className="relative">
           <Avatar className="w-12 h-12 border border-gray-100">
-            <AvatarImage src={employee.avatarUrl} alt={employee.name} />
+            <AvatarImage src={employee.avatarUrl || undefined} alt={employee.name} />
             <AvatarFallback className="bg-primary-50 text-primary-700 font-semibold">
               {employee.name.substring(0, 2).toUpperCase()}
             </AvatarFallback>
@@ -63,7 +63,7 @@ export function EmployeeCard({ employee, viewMode }: EmployeeCardProps) {
 
         <div className="flex-1 min-w-0 grid grid-cols-4 gap-4 items-center">
           <div>
-            <h3 className="font-semibold text-gray-900 truncate group-hover:text-primary-600 transition-colors">
+            <h3 className="font-semibold text-gray-900 dark:text-gray-50 truncate group-hover:text-primary-600 transition-colors">
               {employee.name}
             </h3>
             <p className="text-sm text-gray-500 truncate">
@@ -72,7 +72,7 @@ export function EmployeeCard({ employee, viewMode }: EmployeeCardProps) {
           </div>
 
           <div>
-            <p className="text-sm font-medium text-gray-700 truncate">
+            <p className="text-sm font-medium text-gray-700 dark:text-gray-300 truncate">
               {department?.name || "No Department"}
             </p>
             <p className="text-xs text-gray-500 truncate">
@@ -83,12 +83,12 @@ export function EmployeeCard({ employee, viewMode }: EmployeeCardProps) {
           </div>
 
           <div>
-            <div className="flex items-center gap-1.5 text-sm text-gray-600 truncate">
+            <div className="flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-400 truncate">
               <Mail className="w-3.5 h-3.5 text-gray-400 shrink-0" />
               <span className="truncate">{employee.email}</span>
             </div>
             {employee.location && (
-              <div className="flex items-center gap-1.5 text-sm text-gray-600 truncate mt-0.5">
+              <div className="flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-400 truncate mt-0.5">
                 <MapPin className="w-3.5 h-3.5 text-gray-400 shrink-0" />
                 <span className="truncate">{employee.location}</span>
               </div>
@@ -96,7 +96,7 @@ export function EmployeeCard({ employee, viewMode }: EmployeeCardProps) {
           </div>
 
           <div className="flex justify-end">
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200">
               {employee.organizationRole.replace("_", " ")}
             </span>
           </div>
@@ -109,12 +109,12 @@ export function EmployeeCard({ employee, viewMode }: EmployeeCardProps) {
   return (
     <div
       onClick={() => navigate(`/teams/employee/${employee.id}`)}
-      className="bg-white border border-gray-200 rounded-xl p-5 hover:border-primary-300 hover:shadow-md transition-all cursor-pointer group flex flex-col"
+      className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-5 hover:border-primary-300 hover:shadow-md transition-all cursor-pointer group flex flex-col"
     >
       <div className="flex items-start justify-between mb-4">
         <div className="relative">
           <Avatar className="w-16 h-16 border border-gray-100 shadow-sm">
-            <AvatarImage src={employee.avatarUrl} alt={employee.name} />
+            <AvatarImage src={employee.avatarUrl || undefined} alt={employee.name} />
             <AvatarFallback className="bg-primary-50 text-primary-700 font-semibold text-lg">
               {employee.name.substring(0, 2).toUpperCase()}
             </AvatarFallback>
@@ -126,13 +126,13 @@ export function EmployeeCard({ employee, viewMode }: EmployeeCardProps) {
             )}
           />
         </div>
-        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-gray-100 text-gray-600">
+        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
           {employee.employeeId}
         </span>
       </div>
 
       <div className="mb-4">
-        <h3 className="font-bold text-gray-900 text-lg truncate group-hover:text-primary-600 transition-colors">
+        <h3 className="font-bold text-gray-900 dark:text-gray-50 text-lg truncate group-hover:text-primary-600 transition-colors">
           {employee.name}
         </h3>
         <p className="text-sm text-primary-600 font-medium truncate mb-1">
@@ -145,12 +145,12 @@ export function EmployeeCard({ employee, viewMode }: EmployeeCardProps) {
       </div>
 
       <div className="space-y-2 mb-4 mt-auto">
-        <div className="flex items-center gap-2 text-sm text-gray-600">
+        <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
           <Mail className="w-4 h-4 text-gray-400 shrink-0" />
           <span className="truncate">{employee.email}</span>
         </div>
         {employee.location && (
-          <div className="flex items-center gap-2 text-sm text-gray-600">
+          <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
             <MapPin className="w-4 h-4 text-gray-400 shrink-0" />
             <span className="truncate">{employee.location}</span>
           </div>
@@ -167,7 +167,7 @@ export function EmployeeCard({ employee, viewMode }: EmployeeCardProps) {
           </span>
         ))}
         {teams.length > 2 && (
-          <span className="inline-flex items-center px-2 py-1 rounded bg-gray-50 text-gray-600 text-xs font-medium">
+          <span className="inline-flex items-center px-2 py-1 rounded bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-400 text-xs font-medium">
             +{teams.length - 2}
           </span>
         )}

@@ -1,3 +1,5 @@
+import { useAuth } from "../../contexts/AuthContext";
+import { formatAppDate } from "../../lib/dateUtils";
 import React, { useState } from "react";
 import { useFile } from "../../contexts/FileContext";
 import {
@@ -14,8 +16,9 @@ import {
 } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import { cn } from "../../lib/utils";
-import { FileAsset, Folder } from "../../types";
+import type { FileAsset, Folder } from "../../types";
 import { FilePreview } from "./FilePreview";
+import { ConfirmModal } from "../../components/ui/confirm-modal";
 
 interface MyFilesProps {
   viewMode: "grid" | "list";
@@ -33,7 +36,7 @@ function getFileColor(mimeType: string) {
   if (mimeType.startsWith("image/")) return "text-blue-500 bg-blue-50";
   if (mimeType.startsWith("video/")) return "text-purple-500 bg-purple-50";
   if (mimeType === "application/pdf") return "text-red-500 bg-red-50";
-  return "text-gray-500 bg-gray-50";
+  return "text-gray-500 bg-gray-50 dark:bg-gray-800";
 }
 
 function formatBytes(bytes: number, decimals = 2) {
@@ -46,10 +49,20 @@ function formatBytes(bytes: number, decimals = 2) {
 }
 
 export function MyFiles({ viewMode, filter }: MyFilesProps) {
-  const { folders, files, updateFile, deleteFile } = useFile();
-  const [previewFile, setPreviewFile] = useState<FileAsset | null>(null);
+  const { user } = useAuth();
+  const [isFolderModalOpen, setIsFolderModalOpen] = useState(false);
+  const [editingFolder, setEditingFolder] = useState<Folder | null>(null);
 
-  const displayFolders = folders.filter((f) => !f.isArchived && !f.parentId);
+  const { folders, files, updateFile, deleteFile, downloadFile, deleteFolder, updateFolder } = useFile();
+  const [previewFile, setPreviewFile] = useState<FileAsset | null>(null);
+  const [confirmState, setConfirmState] = useState<{isOpen: boolean, action: () => void, title: string, message: string}>({
+    isOpen: false,
+    action: () => {},
+    title: "",
+    message: ""
+  });
+
+  const displayFolders = folders.filter((f) => !f.isArchived && !f.parentFolderId);
 
   let displayFiles = files.filter((f) => !f.inTrash && !f.isArchived);
   if (filter === "favorites") {
@@ -67,15 +80,15 @@ export function MyFiles({ viewMode, filter }: MyFilesProps) {
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
       {displayFolders.map((folder) => (
         <div
-          key={folder.id}
-          className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm hover:border-primary-300 hover:shadow-md transition-all cursor-pointer group"
+          key={folder.folderId}
+          className="bg-white dark:bg-gray-900 p-4 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm hover:border-primary-300 hover:shadow-md transition-all cursor-pointer group"
         >
           <div className="flex items-start justify-between mb-3">
             <div
-              className={cn("p-2 rounded-lg", "bg-gray-50 text-gray-700")}
+              className={cn("p-2 rounded-lg", "bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300")}
               style={{
-                color: folder.color,
-                backgroundColor: folder.color ? `${folder.color}15` : undefined,
+                color: folder.folderColor,
+                backgroundColor: folder.folderColor ? `${folder.folderColor}15` : undefined,
               }}
             >
               <FolderIcon
@@ -84,16 +97,37 @@ export function MyFiles({ viewMode, filter }: MyFilesProps) {
                 strokeOpacity={0.2}
               />
             </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
-            >
-              <MoreHorizontal className="w-4 h-4 text-gray-400" />
-            </Button>
+            <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setEditingFolder(folder); setIsFolderModalOpen(true);
+                }}
+              >
+                <FileText className="w-4 h-4 text-gray-500" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (confirm(`Are you sure you want to delete folder "${folder.folderName}"?`)) {
+                    deleteFolder(folder.folderId);
+                  }
+                }}
+              >
+                <Trash2 className="w-4 h-4 text-red-500" />
+              </Button>
+            </div>
           </div>
-          <h3 className="font-medium text-gray-900 truncate">{folder.name}</h3>
-          <p className="text-xs text-gray-500 mt-1">3 items • 12 MB</p>
+          <h3 className="font-medium text-gray-900 dark:text-gray-50 truncate">{folder.folderName}</h3>
+          <p className="text-xs text-gray-500 mt-1">
+            {files.filter(f => f.folderId === folder.folderId).length} items • {formatBytes(files.filter(f => f.folderId === folder.folderId).reduce((acc, f) => acc + f.size, 0))}
+          </p>
         </div>
       ))}
     </div>
@@ -108,10 +142,10 @@ export function MyFiles({ viewMode, filter }: MyFilesProps) {
         return (
           <div
             key={file.id}
-            className="bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow group overflow-hidden cursor-pointer"
+            className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow group overflow-hidden cursor-pointer"
             onClick={() => setPreviewFile(file)}
           >
-            <div className="h-32 bg-gray-50 flex items-center justify-center relative border-b border-gray-100">
+            <div className="h-32 bg-gray-50 dark:bg-gray-800 flex items-center justify-center relative border-b border-gray-100">
               <Icon
                 className={cn("w-12 h-12 opacity-50", colorClass.split(" ")[0])}
               />
@@ -120,7 +154,7 @@ export function MyFiles({ viewMode, filter }: MyFilesProps) {
                 <Button
                   variant="secondary"
                   size="icon"
-                  className="h-7 w-7 bg-white/80 backdrop-blur hover:bg-white shadow-sm"
+                  className="h-7 w-7 bg-white dark:bg-gray-900/80 backdrop-blur hover:bg-white dark:bg-gray-900 shadow-sm"
                   onClick={(e) => {
                     e.stopPropagation();
                     updateFile(file.id, { isStarred: !file.isStarred });
@@ -138,7 +172,7 @@ export function MyFiles({ viewMode, filter }: MyFilesProps) {
                 <Button
                   variant="secondary"
                   size="icon"
-                  className="h-7 w-7 bg-white/80 backdrop-blur hover:bg-white shadow-sm"
+                  className="h-7 w-7 bg-white dark:bg-gray-900/80 backdrop-blur hover:bg-white dark:bg-gray-900 shadow-sm"
                   onClick={(e) => {
                     e.stopPropagation();
                   }}
@@ -149,7 +183,7 @@ export function MyFiles({ viewMode, filter }: MyFilesProps) {
             </div>
             <div className="p-3">
               <h3
-                className="font-medium text-sm text-gray-900 truncate"
+                className="font-medium text-sm text-gray-900 dark:text-gray-50 truncate"
                 title={file.name}
               >
                 {file.name}
@@ -170,10 +204,10 @@ export function MyFiles({ viewMode, filter }: MyFilesProps) {
   );
 
   const FileList = () => (
-    <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
+    <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm overflow-hidden">
       <table className="w-full text-left border-collapse">
         <thead>
-          <tr className="bg-gray-50/50 border-b border-gray-100">
+          <tr className="bg-gray-50 dark:bg-gray-800/50 border-b border-gray-100">
             <th className="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
               Name
             </th>
@@ -191,8 +225,8 @@ export function MyFiles({ viewMode, filter }: MyFilesProps) {
         <tbody className="divide-y divide-gray-100">
           {displayFolders.map((folder) => (
             <tr
-              key={folder.id}
-              className="hover:bg-gray-50 transition-colors group cursor-pointer"
+              key={folder.folderId}
+              className="hover:bg-gray-50 dark:bg-gray-800 transition-colors group cursor-pointer"
             >
               <td className="p-4">
                 <div className="flex items-center gap-3">
@@ -200,25 +234,46 @@ export function MyFiles({ viewMode, filter }: MyFilesProps) {
                     className="w-5 h-5 text-gray-400"
                     fill="currentColor"
                     strokeOpacity={0.2}
-                    style={{ color: folder.color }}
+                    style={{ color: folder.folderColor }}
                   />
-                  <span className="font-medium text-gray-900">
-                    {folder.name}
+                  <span className="font-medium text-gray-900 dark:text-gray-50">
+                    {folder.folderName}
                   </span>
                 </div>
               </td>
-              <td className="p-4 text-sm text-gray-500">--</td>
               <td className="p-4 text-sm text-gray-500">
-                {new Date(folder.updatedAt).toLocaleDateString()}
+                {formatBytes(files.filter(f => f.folderId === folder.folderId).reduce((acc, f) => acc + f.size, 0))}
+              </td>
+              <td className="p-4 text-sm text-gray-500">
+                {formatAppDate(folder.updatedAt, user)}
               </td>
               <td className="p-4 text-right">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 opacity-0 group-hover:opacity-100"
-                >
-                  <MoreHorizontal className="w-4 h-4 text-gray-400" />
-                </Button>
+                <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-gray-400 hover:text-gray-600 dark:text-gray-400"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setEditingFolder(folder); setIsFolderModalOpen(true);
+                    }}
+                  >
+                    <FileText className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-gray-400 hover:text-red-600 hover:bg-red-50"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (confirm(`Are you sure you want to delete folder "${folder.folderName}"?`)) {
+                        deleteFolder(folder.folderId);
+                      }
+                    }}
+                  >
+                    <Trash2 className="w-4 h-4 text-red-500" />
+                  </Button>
+                </div>
               </td>
             </tr>
           ))}
@@ -229,7 +284,7 @@ export function MyFiles({ viewMode, filter }: MyFilesProps) {
             return (
               <tr
                 key={file.id}
-                className="hover:bg-gray-50 transition-colors group cursor-pointer"
+                className="hover:bg-gray-50 dark:bg-gray-800 transition-colors group cursor-pointer"
                 onClick={() => setPreviewFile(file)}
               >
                 <td className="p-4">
@@ -237,7 +292,7 @@ export function MyFiles({ viewMode, filter }: MyFilesProps) {
                     <div className={cn("p-1.5 rounded-md", colorClass)}>
                       <Icon className="w-4 h-4" />
                     </div>
-                    <span className="font-medium text-gray-900">
+                    <span className="font-medium text-gray-900 dark:text-gray-50">
                       {file.name}
                     </span>
                     {file.isStarred && (
@@ -249,16 +304,17 @@ export function MyFiles({ viewMode, filter }: MyFilesProps) {
                   {formatBytes(file.size)}
                 </td>
                 <td className="p-4 text-sm text-gray-500">
-                  {new Date(file.updatedAt).toLocaleDateString()}
+                  {formatAppDate(file.updatedAt, user)}
                 </td>
                 <td className="p-4 text-right">
                   <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 text-gray-400 hover:text-gray-600"
+                      className="h-8 w-8 text-gray-400 hover:text-gray-600 dark:text-gray-400"
                       onClick={(e) => {
                         e.stopPropagation();
+                        downloadFile(file);
                       }}
                     >
                       <Download className="w-4 h-4" />
@@ -266,9 +322,10 @@ export function MyFiles({ viewMode, filter }: MyFilesProps) {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 text-gray-400 hover:text-gray-600"
+                      className="h-8 w-8 text-gray-400 hover:text-gray-600 dark:text-gray-400"
                       onClick={(e) => {
                         e.stopPropagation();
+                        // Share logic could be a modal
                       }}
                     >
                       <Share2 className="w-4 h-4" />
@@ -276,7 +333,7 @@ export function MyFiles({ viewMode, filter }: MyFilesProps) {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 text-gray-400 hover:text-gray-600"
+                      className="h-8 w-8 text-gray-400 hover:text-gray-600 dark:text-gray-400"
                       onClick={(e) => {
                         e.stopPropagation();
                         deleteFile(file.id);
@@ -298,7 +355,7 @@ export function MyFiles({ viewMode, filter }: MyFilesProps) {
     <div>
       {filter === "all" && displayFolders.length > 0 && viewMode === "grid" && (
         <>
-          <h2 className="text-sm font-semibold text-gray-900 mb-4 uppercase tracking-wider">
+          <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-50 mb-4 uppercase tracking-wider">
             Folders
           </h2>
           <FolderGrid />
@@ -309,7 +366,7 @@ export function MyFiles({ viewMode, filter }: MyFilesProps) {
         displayFiles.length > 0 &&
         viewMode === "grid" && (
           <>
-            <h2 className="text-sm font-semibold text-gray-900 mb-4 uppercase tracking-wider">
+            <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-50 mb-4 uppercase tracking-wider">
               Files
             </h2>
             <FileGrid />
@@ -319,9 +376,9 @@ export function MyFiles({ viewMode, filter }: MyFilesProps) {
       {viewMode === "list" && <FileList />}
 
       {displayFiles.length === 0 && displayFolders.length === 0 && (
-        <div className="text-center py-20 bg-white border border-gray-200 border-dashed rounded-xl">
+        <div className="text-center py-20 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 border-dashed rounded-xl">
           <FolderIcon className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-          <h3 className="text-base font-medium text-gray-900">
+          <h3 className="text-base font-medium text-gray-900 dark:text-gray-50">
             No files found
           </h3>
           <p className="text-sm text-gray-500 mt-1">
@@ -333,6 +390,15 @@ export function MyFiles({ viewMode, filter }: MyFilesProps) {
       {previewFile && (
         <FilePreview file={previewFile} onClose={() => setPreviewFile(null)} />
       )}
+      <ConfirmModal 
+        isOpen={confirmState.isOpen}
+        onClose={() => setConfirmState(prev => ({...prev, isOpen: false}))}
+        onConfirm={confirmState.action}
+        title={confirmState.title}
+        message={confirmState.message}
+        variant="danger"
+        confirmText="Delete"
+      />
     </div>
   );
 }

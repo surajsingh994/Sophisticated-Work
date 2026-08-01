@@ -20,7 +20,7 @@ export function AIPrompts() {
     <div className="space-y-6 animate-in fade-in duration-300">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">Prompt Library</h2>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-gray-50">Prompt Library</h2>
           <p className="text-sm text-gray-500 mt-1">
             Reusable templates for your most common AI requests.
           </p>
@@ -41,7 +41,7 @@ export function AIPrompts() {
                 filter === cat.toLowerCase() ||
                   (filter === "all" && cat === "All")
                   ? "bg-gray-900 text-white"
-                  : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50",
+                  : "bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:bg-gray-800",
               )}
             >
               {cat}
@@ -53,7 +53,7 @@ export function AIPrompts() {
           <input
             type="text"
             placeholder="Search prompts..."
-            className="pl-9 pr-4 py-1.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 w-full sm:w-64"
+            className="pl-9 pr-4 py-1.5 text-sm border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 w-full sm:w-64"
           />
         </div>
       </div>
@@ -62,10 +62,10 @@ export function AIPrompts() {
         {prompts.map((prompt) => (
           <div
             key={prompt.id}
-            className="bg-white p-5 rounded-xl border border-gray-200 hover:shadow-md transition-shadow group flex flex-col h-full"
+            className="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow group flex flex-col h-full"
           >
             <div className="flex items-start justify-between mb-3">
-              <div className="flex items-center gap-2 text-xs font-medium text-gray-500 bg-gray-100 px-2.5 py-1 rounded-md">
+              <div className="flex items-center gap-2 text-xs font-medium text-gray-500 bg-gray-100 dark:bg-gray-800 px-2.5 py-1 rounded-md">
                 <Folder className="w-3.5 h-3.5" />
                 {prompt.category}
               </div>
@@ -92,13 +92,13 @@ export function AIPrompts() {
               </div>
             </div>
 
-            <h3 className="font-semibold text-gray-900 mb-2">{prompt.title}</h3>
-            <div className="bg-gray-50 p-3 rounded-lg text-sm text-gray-600 font-mono mb-4 flex-1 break-words relative group/copy">
+            <h3 className="font-semibold text-gray-900 dark:text-gray-50 mb-2">{prompt.title}</h3>
+            <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded-lg text-sm text-gray-600 dark:text-gray-400 font-mono mb-4 flex-1 break-words relative group/copy">
               {prompt.content}
               <Button
                 variant="secondary"
                 size="icon"
-                className="absolute top-2 right-2 h-6 w-6 opacity-0 group-hover/copy:opacity-100 bg-white shadow-sm transition-opacity"
+                className="absolute top-2 right-2 h-6 w-6 opacity-0 group-hover/copy:opacity-100 bg-white dark:bg-gray-900 shadow-sm transition-opacity"
               >
                 <Copy className="w-3 h-3 text-gray-500" />
               </Button>
@@ -106,7 +106,7 @@ export function AIPrompts() {
 
             <Button
               variant="outline"
-              className="w-full bg-white text-primary-600 hover:bg-primary-50 border-primary-100"
+              className="w-full bg-white dark:bg-gray-900 text-primary-600 hover:bg-primary-50 border-primary-100"
             >
               Use Prompt
             </Button>

@@ -1,24 +1,27 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   CheckSquare,
   Clock,
   Target,
-  StickyNote,
+  StickyNote, Book,
   Play,
   Search,
   Filter,
   Plus,
+  BarChart2
 } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { Button } from "../../components/ui/button";
 import { PersonalDashboard } from "./PersonalDashboard";
 import { MyTasks } from "./MyTasks";
 import { DailyPlanner } from "./DailyPlanner";
-import { FocusMode } from "./FocusMode";
+import { ExecutionMode } from "./ExecutionMode";
 import { Goals } from "./Goals";
 import { PersonalNotes } from "./PersonalNotes";
 import { ProductivityInsights } from "./ProductivityInsights";
+import { CreateTaskModal } from "../../components/tasks/CreateTaskModal";
 
 type TabView =
   | "dashboard"
@@ -30,25 +33,51 @@ type TabView =
   | "insights";
 
 export function MyWorkspace() {
-  const [activeTab, setActiveTab] = useState<TabView>("dashboard");
+  const location = useLocation();
+  const navigate = useNavigate();
+  
+  // Set default tab based on path
+  const getInitialTab = (): TabView => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('tab') === 'notes') return 'notes';
+    if (location.pathname.includes("/tasks/my-tasks")) return "tasks";
+    if (location.pathname === "/tasks") return "tasks";
+    return "dashboard";
+  };
+  
+  const [activeTab, setActiveTab] = useState<TabView>(getInitialTab());
+  
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('tab') === 'notes') {
+      setActiveTab('notes');
+      return;
+    }
+    if (location.pathname === "/tasks" || location.pathname.includes("/tasks/my-tasks")) {
+      setActiveTab("tasks");
+    } else {
+      setActiveTab("dashboard");
+    }
+  }, [location.pathname, location.search]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [isCreateTaskOpen, setIsCreateTaskOpen] = useState(false);
 
   const tabs: { id: TabView; label: string; icon: any }[] = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { id: "tasks", label: "My Tasks", icon: CheckSquare },
     { id: "planner", label: "Daily Planner", icon: Clock },
-    { id: "focus", label: "Focus Mode", icon: Play },
+    { id: "focus", label: "Execution Mode", icon: Play },
     { id: "goals", label: "Goals", icon: Target },
-    { id: "notes", label: "Notes", icon: StickyNote },
-    { id: "insights", label: "Insights", icon: null }, // Or bar chart
+    { id: "notes", label: "Knowledge Hub", icon: Book },
+    { id: "insights", label: "Insights", icon: BarChart2 }, // Or bar chart
   ];
 
   return (
-    <div className="flex flex-col h-full bg-white animate-in fade-in duration-300">
-      <div className="flex-none px-6 py-6 border-b border-gray-200">
+    <div className="flex flex-col h-full bg-white dark:bg-gray-900 animate-in fade-in duration-300">
+      <div className="flex-none px-6 py-6 border-b border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">
+            <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-50 tracking-tight">
               My Workspace
             </h1>
             <p className="text-sm text-gray-500 mt-1">
@@ -56,7 +85,7 @@ export function MyWorkspace() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <Button className="bg-primary-600 hover:bg-primary-700 text-white gap-2">
+            <Button onClick={() => setIsCreateTaskOpen(true)} className="bg-primary-600 hover:bg-primary-700 text-white gap-2">
               <Plus className="w-4 h-4" /> New Task
             </Button>
           </div>
@@ -72,7 +101,7 @@ export function MyWorkspace() {
                   "pb-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap flex items-center gap-2",
                   activeTab === tab.id
                     ? "border-primary-500 text-primary-600"
-                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300",
+                    : "border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:border-gray-600",
                 )}
               >
                 {tab.icon && <tab.icon className="w-4 h-4" />}
@@ -89,29 +118,27 @@ export function MyWorkspace() {
                 placeholder="Search my work..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-64 pl-9 pr-4 py-1.5 text-sm rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                className="w-64 pl-9 pr-4 py-1.5 text-sm rounded-md border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
               />
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-[34px] px-3 text-gray-600"
-            >
-              <Filter className="w-4 h-4 mr-2" /> Filter
-            </Button>
           </div>
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto bg-gray-50/50 p-6">
+      <div className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-800/50 p-6">
         {activeTab === "dashboard" && <PersonalDashboard />}
-        {activeTab === "tasks" && <MyTasks searchQuery={searchQuery} />}
+        {activeTab === "tasks" && <MyTasks />}
         {activeTab === "planner" && <DailyPlanner />}
-        {activeTab === "focus" && <FocusMode />}
+        {activeTab === "focus" && <ExecutionMode />}
         {activeTab === "goals" && <Goals searchQuery={searchQuery} />}
         {activeTab === "notes" && <PersonalNotes searchQuery={searchQuery} />}
         {activeTab === "insights" && <ProductivityInsights />}
       </div>
+
+      <CreateTaskModal
+        isOpen={isCreateTaskOpen}
+        onClose={() => setIsCreateTaskOpen(false)}
+      />
     </div>
   );
 }

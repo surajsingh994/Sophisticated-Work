@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useFile } from "../../contexts/FileContext";
-import { FileCategory, FileAsset } from "../../types";
+import type { FileCategory, FileAsset } from "../../types";
 import { cn } from "../../lib/utils";
 import {
   Image as ImageIcon,
@@ -15,7 +15,7 @@ import { Button } from "../../components/ui/button";
 import { FilePreview } from "./FilePreview";
 
 export function AssetLibrary({ viewMode }: { viewMode: "grid" | "list" }) {
-  const { files } = useFile();
+  const { files, downloadFile } = useFile();
   const [previewFile, setPreviewFile] = useState<FileAsset | null>(null);
   const assets = files.filter((f) => !f.inTrash && !f.isArchived);
 
@@ -43,7 +43,7 @@ export function AssetLibrary({ viewMode }: { viewMode: "grid" | "list" }) {
           return (
             <div
               key={cat.name}
-              className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+              className="bg-white dark:bg-gray-900 p-4 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
             >
               <div
                 className={cn(
@@ -53,7 +53,7 @@ export function AssetLibrary({ viewMode }: { viewMode: "grid" | "list" }) {
               >
                 <cat.icon className="w-5 h-5" />
               </div>
-              <h3 className="font-semibold text-gray-900">{cat.name}</h3>
+              <h3 className="font-semibold text-gray-900 dark:text-gray-50">{cat.name}</h3>
               <p className="text-sm text-gray-500 mt-0.5">{count} assets</p>
             </div>
           );
@@ -62,7 +62,7 @@ export function AssetLibrary({ viewMode }: { viewMode: "grid" | "list" }) {
 
       <div>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wider">
+          <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-50 uppercase tracking-wider">
             All Assets
           </h2>
         </div>
@@ -71,10 +71,10 @@ export function AssetLibrary({ viewMode }: { viewMode: "grid" | "list" }) {
           {assets.map((asset) => (
             <div
               key={asset.id}
-              className="bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all overflow-hidden group cursor-pointer"
+              className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-all overflow-hidden group cursor-pointer"
               onClick={() => setPreviewFile(asset)}
             >
-              <div className="aspect-square bg-gray-100 relative group flex items-center justify-center">
+              <div className="aspect-square bg-gray-100 dark:bg-gray-800 relative group flex items-center justify-center">
                 {asset.mimeType.startsWith("image/") ? (
                   <ImageIcon className="w-12 h-12 text-gray-400" />
                 ) : (
@@ -85,7 +85,7 @@ export function AssetLibrary({ viewMode }: { viewMode: "grid" | "list" }) {
                   <Button
                     variant="secondary"
                     size="sm"
-                    className="bg-white text-gray-900 hover:bg-gray-100"
+                    className="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50 hover:bg-gray-100 dark:bg-gray-800"
                     onClick={(e) => {
                       e.stopPropagation();
                       setPreviewFile(asset);
@@ -99,22 +99,23 @@ export function AssetLibrary({ viewMode }: { viewMode: "grid" | "list" }) {
                   <Button
                     variant="secondary"
                     size="icon"
-                    className="h-7 w-7 bg-white shadow-sm hover:bg-gray-50"
+                    className="h-7 w-7 bg-white dark:bg-gray-900 shadow-sm hover:bg-gray-50 dark:bg-gray-800"
                     onClick={(e) => {
                       e.stopPropagation();
+                      downloadFile(asset);
                     }}
                   >
-                    <Download className="w-3.5 h-3.5 text-gray-700" />
+                    <Download className="w-3.5 h-3.5 text-gray-700 dark:text-gray-300" />
                   </Button>
                   <Button
                     variant="secondary"
                     size="icon"
-                    className="h-7 w-7 bg-white shadow-sm hover:bg-gray-50"
+                    className="h-7 w-7 bg-white dark:bg-gray-900 shadow-sm hover:bg-gray-50 dark:bg-gray-800"
                     onClick={(e) => {
                       e.stopPropagation();
                     }}
                   >
-                    <MoreHorizontal className="w-3.5 h-3.5 text-gray-700" />
+                    <MoreHorizontal className="w-3.5 h-3.5 text-gray-700 dark:text-gray-300" />
                   </Button>
                 </div>
 
@@ -131,7 +132,7 @@ export function AssetLibrary({ viewMode }: { viewMode: "grid" | "list" }) {
               </div>
               <div className="p-3">
                 <h3
-                  className="font-medium text-sm text-gray-900 truncate"
+                  className="font-medium text-sm text-gray-900 dark:text-gray-50 truncate"
                   title={asset.name}
                 >
                   {asset.name}

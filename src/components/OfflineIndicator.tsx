@@ -71,15 +71,15 @@ export function OfflineIndicator() {
       </div>
 
       {showQueue && isOffline && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 w-80 bg-white rounded-xl shadow-2xl border border-gray-200 z-[99] animate-in slide-in-from-top-4 p-4">
-          <h3 className="font-bold text-gray-900 flex items-center gap-2 mb-4">
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 w-80 bg-white dark:bg-gray-900 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 z-[99] animate-in slide-in-from-top-4 p-4">
+          <h3 className="font-bold text-gray-900 dark:text-gray-50 flex items-center gap-2 mb-4">
             <CloudOff className="w-4 h-4 text-gray-400" /> Pending Sync Queue
           </h3>
           <div className="space-y-3">
-            <div className="flex gap-3 items-start p-2 rounded-lg bg-gray-50 border border-gray-100">
+            <div className="flex gap-3 items-start p-2 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-100">
               <ListTodo className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
               <div>
-                <div className="text-xs font-medium text-gray-900">
+                <div className="text-xs font-medium text-gray-900 dark:text-gray-50">
                   Task Update
                 </div>
                 <div className="text-[10px] text-gray-500 line-clamp-1">
@@ -87,10 +87,10 @@ export function OfflineIndicator() {
                 </div>
               </div>
             </div>
-            <div className="flex gap-3 items-start p-2 rounded-lg bg-gray-50 border border-gray-100">
+            <div className="flex gap-3 items-start p-2 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-100">
               <FileUp className="w-4 h-4 text-blue-600 mt-0.5 shrink-0" />
               <div>
-                <div className="text-xs font-medium text-gray-900">
+                <div className="text-xs font-medium text-gray-900 dark:text-gray-50">
                   File Upload Pending
                 </div>
                 <div className="text-[10px] text-gray-500 line-clamp-1">
@@ -101,7 +101,7 @@ export function OfflineIndicator() {
             <div className="flex gap-3 items-start p-2 rounded-lg bg-amber-50 border border-amber-100">
               <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
               <div>
-                <div className="text-xs font-medium text-gray-900">
+                <div className="text-xs font-medium text-gray-900 dark:text-gray-50">
                   Conflict Detected
                 </div>
                 <div className="text-[10px] text-gray-500 line-clamp-1">
@@ -109,7 +109,7 @@ export function OfflineIndicator() {
                 </div>
                 <Button
                   variant="ghost"
-                  className="h-5 px-2 text-[10px] mt-1 bg-white border border-amber-200 text-amber-700"
+                  className="h-5 px-2 text-[10px] mt-1 bg-white dark:bg-gray-900 border border-amber-200 text-amber-700"
                 >
                   Resolve
                 </Button>

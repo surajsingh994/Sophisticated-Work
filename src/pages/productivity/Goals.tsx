@@ -19,7 +19,7 @@ export function Goals({ searchQuery }: Props) {
     <div className="max-w-5xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">My Goals</h2>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-gray-50">My Goals</h2>
           <p className="text-sm text-gray-500 mt-1">
             Track your daily, weekly, and monthly objectives.
           </p>
@@ -32,13 +32,13 @@ export function Goals({ searchQuery }: Props) {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Daily Goals */}
         <div className="space-y-4">
-          <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+          <h3 className="font-semibold text-gray-900 dark:text-gray-50 flex items-center gap-2">
             <Clock className="w-4 h-4 text-gray-400" /> Daily
           </h3>
           <div className="space-y-3">
-            <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 hover:border-primary-300 transition-colors cursor-pointer group">
+            <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm p-4 hover:border-primary-300 transition-colors cursor-pointer group">
               <div className="flex items-start justify-between mb-2">
-                <p className="font-medium text-gray-900 group-hover:text-primary-600 transition-colors">
+                <p className="font-medium text-gray-900 dark:text-gray-50 group-hover:text-primary-600 transition-colors">
                   Clear Inbox
                 </p>
                 <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600">
@@ -46,7 +46,7 @@ export function Goals({ searchQuery }: Props) {
                 </span>
               </div>
               <p className="text-xs text-gray-500 mb-3">0 emails pending</p>
-              <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-emerald-500 rounded-full"
                   style={{ width: "100%" }}
@@ -58,7 +58,7 @@ export function Goals({ searchQuery }: Props) {
 
         {/* Weekly Goals */}
         <div className="space-y-4">
-          <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+          <h3 className="font-semibold text-gray-900 dark:text-gray-50 flex items-center gap-2">
             <Target className="w-4 h-4 text-gray-400" /> Weekly
           </h3>
           <div className="space-y-3">
@@ -67,10 +67,10 @@ export function Goals({ searchQuery }: Props) {
               .map((goal) => (
                 <div
                   key={goal.id}
-                  className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 hover:border-primary-300 transition-colors cursor-pointer group"
+                  className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm p-4 hover:border-primary-300 transition-colors cursor-pointer group"
                 >
                   <div className="flex items-start justify-between mb-2">
-                    <p className="font-medium text-gray-900 group-hover:text-primary-600 transition-colors">
+                    <p className="font-medium text-gray-900 dark:text-gray-50 group-hover:text-primary-600 transition-colors">
                       {goal.title}
                     </p>
                     <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600">
@@ -80,7 +80,7 @@ export function Goals({ searchQuery }: Props) {
                   <p className="text-xs text-gray-500 mb-3">
                     {goal.progress} / {goal.target} {goal.unit}
                   </p>
-                  <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                     <div
                       className="h-full bg-blue-500 rounded-full"
                       style={{
@@ -95,13 +95,13 @@ export function Goals({ searchQuery }: Props) {
 
         {/* Monthly Goals */}
         <div className="space-y-4">
-          <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+          <h3 className="font-semibold text-gray-900 dark:text-gray-50 flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-gray-400" /> Monthly
           </h3>
           <div className="space-y-3">
-            <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 hover:border-primary-300 transition-colors cursor-pointer group">
+            <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm p-4 hover:border-primary-300 transition-colors cursor-pointer group">
               <div className="flex items-start justify-between mb-2">
-                <p className="font-medium text-gray-900 group-hover:text-primary-600 transition-colors">
+                <p className="font-medium text-gray-900 dark:text-gray-50 group-hover:text-primary-600 transition-colors">
                   Close 5 Enterprise Deals
                 </p>
                 <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-purple-600">
@@ -109,7 +109,7 @@ export function Goals({ searchQuery }: Props) {
                 </span>
               </div>
               <p className="text-xs text-gray-500 mb-3">2 / 5 deals</p>
-              <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-purple-500 rounded-full"
                   style={{ width: "40%" }}

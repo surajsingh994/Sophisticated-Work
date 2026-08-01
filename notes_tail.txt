@@ -1,0 +1,150 @@
+                        <Maximize2 className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Focus Mode Escape Hint */}
+              {isFocusMode && (
+                <div className="absolute top-4 right-4 z-50 opacity-0 hover:opacity-100 transition-opacity">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsFocusMode(false)}
+                    className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm border-gray-200 dark:border-gray-700 shadow-sm"
+                  >
+                    Exit Focus Mode (ESC)
+                  </Button>
+                </div>
+              )}
+
+              {/* Title & Editor */}
+              <div className="flex-1 overflow-y-auto flex flex-col relative w-full">
+                
+                  <div className="flex items-center justify-between w-full mb-4 px-10 pt-6">
+                    <div className="flex items-center text-sm text-gray-500 gap-2">
+                      {getBreadcrumbs(activeNote.id).map((crumb, idx, arr) => (
+                        <React.Fragment key={crumb.id}>
+                          <span className="hover:text-gray-900 dark:hover:text-gray-100 cursor-pointer" onClick={() => setActiveNote(crumb)}>
+                            {crumb.title || 'Untitled'}
+                          </span>
+                          {idx < arr.length - 1 && <ChevronRight className="w-3.5 h-3.5 text-gray-400" />}
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  </div>
+
+                <div
+                  className={cn(
+                    "w-full transition-all duration-300 shrink-0",
+                    isFullView
+                      ? "max-w-[850px] mx-auto px-10 pt-6"
+                      : "px-8 pt-2",
+                  )}
+                >
+                  <input
+                    type="text"
+                    value={activeNote.title}
+                    onChange={(e) =>
+                      handleUpdateActiveNoteTitle(e.target.value)
+                    }
+                    className="w-full text-4xl font-bold text-gray-900 dark:text-gray-50 placeholder:text-gray-300 dark:placeholder:text-gray-700 border-none focus:ring-0 p-0 mb-2 focus:outline-none bg-transparent"
+                    placeholder="Document Title"
+                  />
+                </div>
+
+                <div className="flex-1 w-full relative flex">
+                  <div className="flex-1 relative">
+                  <TipTapEditor
+                    content={activeNote.content}
+                    onChange={handleUpdateActiveNoteContent}
+                    isFullView={isFullView}
+                    isFocusMode={isFocusMode}
+                    onEditorReady={setEditorInstance}
+                    provider={provider}
+                    currentUser={user}
+                  />
+                  </div>
+          </div>
+        </div>
+          ) : (
+            <div className="flex-1 flex flex-col items-center justify-center text-gray-400">
+              <StickyNote className="w-12 h-12 mb-4 text-gray-300 dark:text-gray-700" />
+              <p>Select a note or create a new one</p>
+            </div>
+          )}
+        </div>
+      </div>
+      <VersionHistorySidebar 
+        isOpen={showVersionHistory}
+        onClose={() => setShowVersionHistory(false)}
+        versions={activeNote.versions || []}
+        onRestore={(c) => {
+           handleUpdateActiveNoteContent(c);
+           toast.success("Version restored");
+           setShowVersionHistory(false);
+           // Force TipTap to re-render or push to history
+           if(editorInstance) {
+              editorInstance.commands.setContent(c);
+           }
+        }}
+      />
+      
+        {showTOC && activeNote && (
+          <div className="w-64 border-l border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-4 overflow-y-auto">
+            <h3 className="font-semibold text-sm text-gray-900 dark:text-gray-100 mb-4">Table of Contents</h3>
+            <div className="space-y-1">
+              {Array.from(new DOMParser().parseFromString(activeNote.content || '', 'text/html').querySelectorAll('h1, h2, h3')).map((heading, i) => {
+                const level = parseInt(heading.tagName.substring(1));
+                return (
+                  <div 
+                    key={i} 
+                    className={`text-sm text-gray-600 dark:text-gray-400 cursor-pointer hover:text-primary-600 dark:hover:text-primary-400 truncate ${level === 1 ? 'font-medium text-gray-800 dark:text-gray-200' : ''}`}
+                    style={{ paddingLeft: `${(level - 1) * 12}px` }}
+                    onClick={() => {
+                      const elements = Array.from(document.querySelectorAll('.ProseMirror h1, .ProseMirror h2, .ProseMirror h3'));
+                      const target = elements.find(el => el.textContent === heading.textContent);
+                      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }}
+                  >
+                    {heading.textContent}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+      <AIAssistantSidebar 
+        isOpen={isAIOpen} 
+        onClose={() => setIsAIOpen(false)} 
+        projectId={projectId}
+        activeNote={activeNote}
+        editor={editorInstance}
+        onCreateTask={(task) => {
+          // simple task creation
+          addDoc(collection(db, 'tasks'), {
+            title: task,
+            projectId: projectId || 'personal',
+            createdAt: new Date().toISOString(),
+            status: 'Todo'
+          });
+        }}
+        onVersionCreated={(prevContent) => {
+           // We can just create a basic version log inside the note
+           if (!activeNote.versions) activeNote.versions = [];
+           const newVersions = [...(activeNote.versions || []), {
+              timestamp: Date.now(),
+              content: activeNote.content,
+              type: 'AI'
+           }];
+           onUpdateNote(activeNote.id, { versions: newVersions });
+           // wait, if we are restoring, we'd do something else, but we don't have a restore UI yet.
+           // Actually, the prompt says "View Changes, Restore Version, Compare Versions"
+        }}
+      />
+    </div>
+    </>
+  );
+}

@@ -31,7 +31,7 @@ import {
 import { Button } from "../../components/ui/button";
 import { cn } from "../../lib/utils";
 import { useAutomation } from "../../contexts/AutomationContext";
-import { Automation } from "../../types";
+import type { Automation } from "../../types";
 
 const initialNodes: Node[] = [
   {
@@ -132,7 +132,7 @@ export function AutomationBuilder() {
         const newAuto: Automation = {
           id: `auto-${Date.now()}`,
           name: automationName,
-          status: "DRAFT",
+          status: "ACTIVE",
           nodes,
           edges,
           creatorId: "usr-1",
@@ -198,15 +198,15 @@ export function AutomationBuilder() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-gray-50 animate-in fade-in duration-300">
+    <div className="flex flex-col h-full bg-gray-50 dark:bg-gray-800 animate-in fade-in duration-300">
       {/* Top Header */}
-      <div className="flex-none h-16 bg-white border-b border-gray-200 px-4 flex items-center justify-between z-10 shadow-sm">
+      <div className="flex-none h-16 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-4 flex items-center justify-between z-10 shadow-sm">
         <div className="flex items-center gap-4">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => navigate("/automations")}
-            className="text-gray-500 hover:text-gray-900"
+            className="text-gray-500 hover:text-gray-900 dark:text-gray-50"
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
@@ -215,7 +215,7 @@ export function AutomationBuilder() {
               type="text"
               value={automationName}
               onChange={(e) => setAutomationName(e.target.value)}
-              className="text-lg font-bold text-gray-900 bg-transparent border-none focus:outline-none focus:ring-0 p-0 m-0 w-[300px]"
+              className="text-lg font-bold text-gray-900 dark:text-gray-50 bg-transparent border-none focus:outline-none focus:ring-0 p-0 m-0 w-[300px]"
             />
             <span className="text-xs text-gray-500 flex items-center gap-1">
               <CheckCircle2 className="w-3 h-3 text-emerald-500" /> Saved
@@ -224,11 +224,11 @@ export function AutomationBuilder() {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="text-gray-600 gap-2">
+          <Button variant="outline" className="text-gray-600 dark:text-gray-400 gap-2">
             <Settings className="w-4 h-4" /> Settings
           </Button>
           <div className="h-6 w-px bg-gray-200 mx-1"></div>
-          <Button variant="outline" className="text-gray-600 gap-2">
+          <Button variant="outline" className="text-gray-600 dark:text-gray-400 gap-2">
             Test
           </Button>
           <Button
@@ -249,7 +249,7 @@ export function AutomationBuilder() {
 
       <div className="flex-1 flex min-h-0">
         {/* Sidebar Tools */}
-        <div className="w-64 bg-white border-r border-gray-200 flex flex-col z-10 overflow-y-auto">
+        <div className="w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 flex flex-col z-10 overflow-y-auto">
           <div className="p-4 border-b border-gray-100">
             <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
               Triggers
@@ -257,18 +257,21 @@ export function AutomationBuilder() {
             <div className="space-y-2">
               {[
                 { icon: Zap, label: "Task Created" },
+                { icon: Zap, label: "Task Updated" },
+                { icon: Zap, label: "Task Completed" },
+                { icon: Zap, label: "Task Assigned" },
                 { icon: Zap, label: "Status Changed" },
-                { icon: Zap, label: "Time Reached" },
+                { icon: Zap, label: "Project Created" },
               ].map((item, i) => (
                 <div
                   key={i}
                   onClick={() => addNode("trigger", item.label)}
                   className="flex items-center gap-3 p-2.5 rounded-lg border border-gray-100 hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700 cursor-pointer transition-colors group"
                 >
-                  <div className="w-6 h-6 rounded bg-gray-100 flex items-center justify-center text-gray-500 group-hover:bg-white group-hover:text-primary-600">
+                  <div className="w-6 h-6 rounded bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-500 group-hover:bg-white dark:bg-gray-900 group-hover:text-primary-600">
                     <item.icon className="w-3.5 h-3.5" />
                   </div>
-                  <span className="text-sm font-medium text-gray-700 group-hover:text-primary-700">
+                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-primary-700">
                     {item.label}
                   </span>
                 </div>
@@ -290,10 +293,10 @@ export function AutomationBuilder() {
                   onClick={() => addNode("condition", item.label)}
                   className="flex items-center gap-3 p-2.5 rounded-lg border border-gray-100 hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700 cursor-pointer transition-colors group"
                 >
-                  <div className="w-6 h-6 rounded bg-gray-100 flex items-center justify-center text-gray-500 group-hover:bg-white group-hover:text-amber-600">
+                  <div className="w-6 h-6 rounded bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-500 group-hover:bg-white dark:bg-gray-900 group-hover:text-amber-600">
                     <item.icon className="w-3.5 h-3.5" />
                   </div>
-                  <span className="text-sm font-medium text-gray-700 group-hover:text-amber-700">
+                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-amber-700">
                     {item.label}
                   </span>
                 </div>
@@ -315,10 +318,10 @@ export function AutomationBuilder() {
                   onClick={() => addNode("approval", item.label)}
                   className="flex items-center gap-3 p-2.5 rounded-lg border border-gray-100 hover:border-purple-300 hover:bg-purple-50 hover:text-purple-700 cursor-pointer transition-colors group"
                 >
-                  <div className="w-6 h-6 rounded bg-gray-100 flex items-center justify-center text-gray-500 group-hover:bg-white group-hover:text-purple-600">
+                  <div className="w-6 h-6 rounded bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-500 group-hover:bg-white dark:bg-gray-900 group-hover:text-purple-600">
                     <item.icon className="w-3.5 h-3.5" />
                   </div>
-                  <span className="text-sm font-medium text-gray-700 group-hover:text-purple-700">
+                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-purple-700">
                     {item.label}
                   </span>
                 </div>
@@ -334,17 +337,20 @@ export function AutomationBuilder() {
               {[
                 { icon: Play, label: "Create Task" },
                 { icon: Play, label: "Assign User" },
+                { icon: Play, label: "Change Status" },
+                { icon: Play, label: "Change Priority" },
                 { icon: Play, label: "Send Notification" },
+                { icon: Play, label: "Add Comment" },
               ].map((item, i) => (
                 <div
                   key={i}
                   onClick={() => addNode("action", item.label)}
                   className="flex items-center gap-3 p-2.5 rounded-lg border border-gray-100 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 cursor-pointer transition-colors group"
                 >
-                  <div className="w-6 h-6 rounded bg-gray-100 flex items-center justify-center text-gray-500 group-hover:bg-white group-hover:text-emerald-600">
+                  <div className="w-6 h-6 rounded bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-500 group-hover:bg-white dark:bg-gray-900 group-hover:text-emerald-600">
                     <item.icon className="w-3.5 h-3.5" />
                   </div>
-                  <span className="text-sm font-medium text-gray-700 group-hover:text-emerald-700">
+                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-emerald-700">
                     {item.label}
                   </span>
                 </div>
@@ -354,7 +360,7 @@ export function AutomationBuilder() {
         </div>
 
         {/* Canvas Area */}
-        <div className="flex-1 relative bg-gray-50">
+        <div className="flex-1 relative bg-gray-50 dark:bg-gray-800">
           <ReactFlow
             nodes={nodes}
             edges={edges}
@@ -362,11 +368,11 @@ export function AutomationBuilder() {
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}
             fitView
-            className="bg-gray-50"
+            className="bg-gray-50 dark:bg-gray-800"
             defaultEdgeOptions={{ animated: true }}
           >
             <Background color="#cbd5e1" gap={16} />
-            <Controls className="bg-white border-gray-200 shadow-sm" />
+            <Controls className="bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 shadow-sm" />
             <MiniMap
               nodeColor={(node) => {
                 if (node.id.startsWith("trigger")) return "#0ea5e9";
@@ -374,17 +380,17 @@ export function AutomationBuilder() {
                 return "#10b981";
               }}
               maskColor="rgba(248, 250, 252, 0.7)"
-              className="border-gray-200 shadow-sm"
+              className="border-gray-200 dark:border-gray-700 shadow-sm"
             />
 
             <Panel
               position="top-right"
-              className="bg-white/80 backdrop-blur-sm p-2 rounded-lg border border-gray-200 shadow-sm flex items-center gap-2"
+              className="bg-white dark:bg-gray-900/80 backdrop-blur-sm p-2 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm flex items-center gap-2"
             >
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-gray-500 hover:text-gray-900"
+                className="h-8 w-8 text-gray-500 hover:text-gray-900 dark:text-gray-50"
                 onClick={() => setNodes(initialNodes)}
               >
                 <Trash2 className="w-4 h-4" />
@@ -393,7 +399,7 @@ export function AutomationBuilder() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-gray-500 hover:text-gray-900"
+                className="h-8 w-8 text-gray-500 hover:text-gray-900 dark:text-gray-50"
               >
                 <Copy className="w-4 h-4" />
               </Button>

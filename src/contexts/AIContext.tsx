@@ -1,5 +1,9 @@
-import React, { createContext, useContext, useState } from "react";
-import { AIConversation, AIPrompt, AITemplate, AIMessage } from "../types";
+import React, { createContext, useContext, useState, useEffect } from "react";
+import type { AIConversation, AIPrompt, AITemplate, AIMessage } from "../types";
+import { db } from "../lib/firebase";
+import { collection, onSnapshot, query, where, addDoc, doc, updateDoc, deleteDoc, orderBy } from "firebase/firestore";
+import { useAuth } from "./AuthContext";
+import { useWorkspace } from "./WorkspaceContext";
 
 interface AIContextType {
   isSidebarOpen: boolean;
@@ -9,130 +13,130 @@ interface AIContextType {
   templates: AITemplate[];
   activeConversation: AIConversation | null;
   setActiveConversation: (conv: AIConversation | null) => void;
-  addMessage: (conversationId: string, message: AIMessage) => void;
-  createConversation: (title?: string) => AIConversation;
-  deleteConversation: (id: string) => void;
-  togglePinConversation: (id: string) => void;
+  addMessage: (conversationId: string, message: Omit<AIMessage, "id">) => Promise<void>;
+  createConversation: (title?: string) => Promise<AIConversation | null>;
+  deleteConversation: (id: string) => Promise<void>;
+  togglePinConversation: (id: string) => Promise<void>;
 }
-
-const mockPrompts: AIPrompt[] = [
-  {
-    id: "p1",
-    title: "Summarize Meeting",
-    content: "Summarize the following meeting notes and extract action items: ",
-    category: "Summaries",
-    isFavorite: true,
-    workspaceId: "ws-1",
-    ownerId: "user-1",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "p2",
-    title: "Task Breakdown",
-    content: "Break down this project into actionable tasks: ",
-    category: "Project Management",
-    isFavorite: false,
-    workspaceId: "ws-1",
-    ownerId: "user-1",
-    createdAt: new Date().toISOString(),
-  },
-];
-
-const mockTemplates: AITemplate[] = [
-  {
-    id: "t1",
-    title: "Meeting Summary",
-    description: "Extract key points and action items from meeting notes.",
-    category: "Productivity",
-    icon: "FileText",
-  },
-  {
-    id: "t2",
-    title: "Risk Analysis",
-    description: "Identify potential risks and mitigation strategies.",
-    category: "Project Management",
-    icon: "ShieldAlert",
-  },
-  {
-    id: "t3",
-    title: "Weekly Report",
-    description: "Generate a structured weekly progress report.",
-    category: "Writing",
-    icon: "BarChart",
-  },
-];
 
 const AIContext = createContext<AIContextType | null>(null);
 
 export const AIProvider = ({ children }: { children: React.ReactNode }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [conversations, setConversations] = useState<AIConversation[]>([]);
-  const [prompts, setPrompts] = useState<AIPrompt[]>(mockPrompts);
-  const [templates, setTemplates] = useState<AITemplate[]>(mockTemplates);
-  const [activeConversation, setActiveConversation] =
-    useState<AIConversation | null>(null);
+  const [prompts, setPrompts] = useState<AIPrompt[]>([]);
+  const [templates, setTemplates] = useState<AITemplate[]>([]);
+  const [activeConversation, setActiveConversation] = useState<AIConversation | null>(null);
 
-  const createConversation = (title = "New Conversation") => {
-    const newConv: AIConversation = {
-      id: Math.random().toString(36).substring(2, 9),
+  const { user } = useAuth();
+  const { currentWorkspace } = useWorkspace();
+
+  useEffect(() => {
+    if (!user || !currentWorkspace) {
+      setConversations([]);
+      setPrompts([]);
+      setTemplates([]);
+      return;
+    }
+
+    const unsubs: (() => void)[] = [];
+
+    const convQuery = query(
+      collection(db, "aiConversations"),
+      where("workspaceId", "==", currentWorkspace.id),
+      where("ownerId", "==", user.id),
+      orderBy("updatedAt", "desc")
+    );
+    unsubs.push(onSnapshot(convQuery, (snap) => {
+      const convs = snap.docs.map(d => ({ id: d.id, ...d.data() } as AIConversation));
+      setConversations(convs);
+      
+      // Update active conversation if it changed
+      setActiveConversation(prev => {
+        if (!prev) return prev;
+        const updated = convs.find(c => c.id === prev.id);
+        return updated || prev;
+      });
+    }));
+
+    const promptsQuery = query(
+      collection(db, "aiPrompts"),
+      where("workspaceId", "==", currentWorkspace.id)
+    );
+    unsubs.push(onSnapshot(promptsQuery, (snap) => {
+      setPrompts(snap.docs.map(d => ({ id: d.id, ...d.data() } as AIPrompt)));
+    }));
+
+    const templatesQuery = query(
+      collection(db, "aiTemplates"),
+      // Assuming templates can be global or workspace specific, but for now fetching all in workspace
+    );
+    unsubs.push(onSnapshot(templatesQuery, (snap) => {
+      setTemplates(snap.docs.map(d => ({ id: d.id, ...d.data() } as AITemplate)));
+    }));
+
+    return () => unsubs.forEach(u => u());
+  }, [user, currentWorkspace]);
+
+  const createConversation = async (title = "New Conversation") => {
+    if (!user || !currentWorkspace) return null;
+    
+    const newConvData = {
       title,
       messages: [
         {
-          id: "m1",
+          id: `m-${Date.now()}`,
           role: "assistant",
-          content:
-            "Hello! I am your Enterprise AI Assistant. How can I help you today?",
+          content: "Hello! I am your Enterprise AI Assistant. How can I help you today?",
           timestamp: new Date().toISOString(),
-        },
+        }
       ],
       isPinned: false,
       isArchived: false,
-      workspaceId: "ws-1",
-      ownerId: "user-1",
+      workspaceId: currentWorkspace.id,
+      ownerId: user.id,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
-    setConversations((prev) => [newConv, ...prev]);
+    
+    const docRef = await addDoc(collection(db, "aiConversations"), newConvData);
+    const newConv = { id: docRef.id, ...newConvData } as AIConversation;
+    setActiveConversation(newConv);
     return newConv;
   };
 
-  const deleteConversation = (id: string) => {
-    setConversations((prev) => prev.filter((c) => c.id !== id));
+  const deleteConversation = async (id: string) => {
     if (activeConversation?.id === id) {
       setActiveConversation(null);
     }
+    await deleteDoc(doc(db, "aiConversations", id));
   };
 
-  const togglePinConversation = (id: string) => {
-    setConversations((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, isPinned: !c.isPinned } : c)),
-    );
-  };
-
-  const addMessage = (conversationId: string, message: AIMessage) => {
-    setConversations((prev) =>
-      prev.map((c) => {
-        if (c.id === conversationId) {
-          return {
-            ...c,
-            messages: [...c.messages, message],
-            updatedAt: new Date().toISOString(),
-          };
-        }
-        return c;
-      }),
-    );
-
-    if (activeConversation?.id === conversationId) {
-      setActiveConversation((prev) => {
-        if (!prev) return prev;
-        return {
-          ...prev,
-          messages: [...prev.messages, message],
-          updatedAt: new Date().toISOString(),
-        };
+  const togglePinConversation = async (id: string) => {
+    const conv = conversations.find(c => c.id === id);
+    if (conv) {
+      await updateDoc(doc(db, "aiConversations", id), {
+        isPinned: !conv.isPinned,
+        updatedAt: new Date().toISOString()
       });
     }
+  };
+
+  const addMessage = async (conversationId: string, messageData: Omit<AIMessage, "id">) => {
+    const conv = conversations.find(c => c.id === conversationId);
+    if (!conv) return;
+
+    const message: AIMessage = {
+      ...messageData,
+      id: `m-${Date.now()}`
+    };
+
+    const newMessages = [...conv.messages, message];
+    
+    await updateDoc(doc(db, "aiConversations", conversationId), {
+      messages: newMessages,
+      updatedAt: new Date().toISOString()
+    });
   };
 
   return (
@@ -156,10 +160,10 @@ export const AIProvider = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
-export const useAI = () => {
+export function useAI() {
   const context = useContext(AIContext);
   if (!context) {
     throw new Error("useAI must be used within an AIProvider");
   }
   return context;
-};
+}

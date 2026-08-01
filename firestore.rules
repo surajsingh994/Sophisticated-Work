@@ -1,0 +1,369 @@
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Core Authentication & Admin Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isPlatformAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.email == 'marketing@sm-agency.in' || 
+        request.auth.token.email == 'admin@sophisticatedwork.local' || 
+        request.auth.token.email == 'surajsingh994@gmail.com'
+      );
+    }
+    
+    // Workspace Role-Based Access Control (RBAC) Functions
+    function getWorkspaceMember(workspaceId) {
+      return get(/databases/$(database)/documents/workspaces/$(workspaceId)/workspaceMembers/$(request.auth.uid));
+    }
+    
+    function isWorkspaceMember(workspaceId) {
+      return exists(/databases/$(database)/documents/workspaces/$(workspaceId)/workspaceMembers/$(request.auth.uid));
+    }
+
+    function getWorkspaceRole(workspaceId) {
+      let member = getWorkspaceMember(workspaceId);
+      return member != null ? member.data.role : null;
+    }
+
+    function isWorkspaceOwner(workspaceId) {
+      return getWorkspaceRole(workspaceId) == 'OWNER';
+    }
+
+    function isWorkspaceAdmin(workspaceId) {
+      let role = getWorkspaceRole(workspaceId);
+      return role == 'OWNER' || role == 'ADMIN';
+    }
+    
+    function hasWorkspaceRole(workspaceId, allowedRoles) {
+      return getWorkspaceRole(workspaceId) in allowedRoles;
+    }
+
+    // Helper for workspace-isolated collections
+    function isIsolatedToWorkspace() {
+      return resource.data.workspaceId != null && isWorkspaceMember(resource.data.workspaceId);
+    }
+    
+    function isCreatingIsolatedToWorkspace() {
+      return request.resource.data.workspaceId != null && isWorkspaceMember(request.resource.data.workspaceId);
+    }
+    
+    // ==========================================
+    // SYSTEM COLLECTIONS
+    // ==========================================
+    match /roles/{roleId} {
+      allow read: if isAuthenticated();
+      allow write: if isPlatformAdmin();
+    }
+    match /featureFlags/{id} {
+      allow read: if isAuthenticated();
+      allow write: if isPlatformAdmin();
+    }
+    match /systemConfig/{id} {
+      allow read: if isAuthenticated();
+      allow write: if isPlatformAdmin();
+    }
+    match /systemSubscription/{id} {
+      allow read: if isAuthenticated();
+      allow write: if isPlatformAdmin();
+    }
+    match /diagnostics/{id} {
+      allow read: if isPlatformAdmin();
+      allow write: if isPlatformAdmin();
+    }
+    match /healthMetrics/{id} {
+      allow read: if isPlatformAdmin();
+      allow write: if isPlatformAdmin();
+    }
+    match /roadmap/{id} {
+      allow read: if isAuthenticated();
+      allow write: if isPlatformAdmin();
+    }
+    match /releaseNotes/{id} {
+      allow read: if isAuthenticated();
+      allow write: if isPlatformAdmin();
+    }
+    match /announcements/{id} {
+      allow read: if isAuthenticated();
+      allow write: if isPlatformAdmin();
+    }
+    match /docArticles/{id} {
+      allow read: if isAuthenticated();
+      allow write: if isPlatformAdmin();
+    }
+    match /docCategories/{id} {
+      allow read: if isAuthenticated();
+      allow write: if isPlatformAdmin();
+    }
+    match /faqs/{id} {
+      allow read: if isAuthenticated();
+      allow write: if isPlatformAdmin();
+    }
+    match /backups/{id} {
+      allow read, write: if isPlatformAdmin();
+    }
+
+    // ==========================================
+    // USER-SPECIFIC COLLECTIONS
+    // ==========================================
+    match /users/{userId} {
+      allow read: if isAuthenticated(); // Needed for general UI profile displaying
+      allow create: if isAuthenticated() && request.auth.uid == userId;
+      allow update: if isAuthenticated() && (isPlatformAdmin() || request.auth.uid == userId);
+      allow delete: if isPlatformAdmin();
+    }
+    match /userSettings/{userId} {
+      allow read, write: if isAuthenticated() && request.auth.uid == userId;
+    }
+    match /userPreferences/{userId} {
+      allow read, write: if isAuthenticated() && request.auth.uid == userId;
+    }
+    match /aiConversations/{id} {
+      allow read, write: if isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid);
+    }
+    match /aiPrompts/{id} {
+      allow read, write: if isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid);
+    }
+    match /aiTemplates/{id} {
+      allow read: if isAuthenticated();
+      allow write: if isPlatformAdmin() || (resource != null && resource.data.userId == request.auth.uid);
+    }
+    
+    // ==========================================
+    // WORKSPACE CORE
+    // ==========================================
+    match /workspaces/{workspaceId} {
+      allow read: if isPlatformAdmin() || (isAuthenticated() && (
+        (resource.data.members != null && request.auth.uid in resource.data.members) || 
+        resource.data.ownerId == request.auth.uid
+      ));
+      allow create: if isAuthenticated();
+      allow update: if isPlatformAdmin() || isWorkspaceAdmin(workspaceId) || request.auth.uid == resource.data.ownerId;
+      allow delete: if isPlatformAdmin() || isWorkspaceOwner(workspaceId) || request.auth.uid == resource.data.ownerId;
+      
+      // PHASE 6: MEMBER SECURITY & PHASE 9: ROLE ESCALATION
+      match /workspaceMembers/{memberId} {
+        // Members can only be read by members of the same workspace.
+        allow read: if isPlatformAdmin() || isWorkspaceMember(workspaceId);
+        
+        allow create: if isPlatformAdmin() || isWorkspaceAdmin(workspaceId) || 
+          // Allow self-join if valid (mostly controlled by invites, but prevent escalation)
+          (request.auth.uid == memberId && request.resource.data.role != 'OWNER' && request.resource.data.role != 'ADMIN');
+        
+        allow update: if isPlatformAdmin() || isWorkspaceAdmin(workspaceId) || 
+          // Standard Member must NEVER be able to promote themselves, modify their role, or modify another user's role
+          (request.auth.uid == memberId && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['firstName', 'lastName', 'displayName', 'photoURL', 'phone', 'timeZone', 'status', 'lastActive'])); 
+          
+        allow delete: if isPlatformAdmin() || isWorkspaceAdmin(workspaceId) || request.auth.uid == memberId;
+      }
+    }
+    
+    // ==========================================
+    // PHASE 4: PROJECT SECURITY
+    // ==========================================
+    match /projects/{projectId} {
+      function isProjectMember() {
+        return (resource.data.memberIds != null && request.auth.uid in resource.data.memberIds) || resource.data.ownerId == request.auth.uid;
+      }
+      function isNewProjectValid() {
+        return request.resource.data.workspaceId != null && isWorkspaceMember(request.resource.data.workspaceId);
+      }
+      
+      // Projects must be PRIVATE by default.
+      // Workspace Owner / Admin -> view all
+      // Project Manager / Member -> only assigned projects
+      allow read: if isPlatformAdmin() || (isAuthenticated() && resource.data.workspaceId != null && isWorkspaceMember(resource.data.workspaceId) && (isWorkspaceAdmin(resource.data.workspaceId) || isProjectMember()));
+      
+      allow create: if isPlatformAdmin() || (isAuthenticated() && isNewProjectValid() && hasWorkspaceRole(request.resource.data.workspaceId, ['OWNER', 'ADMIN', 'MANAGER']));
+      
+      allow update: if isPlatformAdmin() || (isAuthenticated() && resource.data.workspaceId != null && isWorkspaceMember(resource.data.workspaceId) && (isWorkspaceAdmin(resource.data.workspaceId) || isProjectMember()));
+      
+      allow delete: if isPlatformAdmin() || (isAuthenticated() && resource.data.workspaceId != null && isWorkspaceMember(resource.data.workspaceId) && (isWorkspaceAdmin(resource.data.workspaceId) || resource.data.ownerId == request.auth.uid));
+    }
+    
+    // ==========================================
+    // PHASE 5: TASK SECURITY
+    // ==========================================
+    match /tasks/{taskId} {
+      function canAccessTaskProject(projectId) {
+        let proj = get(/databases/$(database)/documents/projects/$(projectId));
+        return proj != null && (isWorkspaceAdmin(proj.data.workspaceId) || (proj.data.memberIds != null && request.auth.uid in proj.data.memberIds) || proj.data.ownerId == request.auth.uid);
+      }
+      
+      allow read: if isPlatformAdmin() || (isAuthenticated() && resource.data.workspaceId != null && isWorkspaceMember(resource.data.workspaceId) && (
+        isWorkspaceAdmin(resource.data.workspaceId) || 
+        resource.data.assigneeId == request.auth.uid || 
+        (resource.data.projectId != null && canAccessTaskProject(resource.data.projectId)) ||
+        resource.data.createdBy == request.auth.uid
+      ));
+      
+      allow create: if isPlatformAdmin() || (isAuthenticated() && request.resource.data.workspaceId != null && isWorkspaceMember(request.resource.data.workspaceId));
+      
+      allow update: if isPlatformAdmin() || (isAuthenticated() && resource.data.workspaceId != null && isWorkspaceMember(resource.data.workspaceId) && (
+        isWorkspaceAdmin(resource.data.workspaceId) || 
+        resource.data.assigneeId == request.auth.uid || 
+        (resource.data.projectId != null && canAccessTaskProject(resource.data.projectId)) ||
+        resource.data.createdBy == request.auth.uid
+      ));
+      
+      allow delete: if isPlatformAdmin() || (isAuthenticated() && resource.data.workspaceId != null && isWorkspaceMember(resource.data.workspaceId) && (
+        isWorkspaceAdmin(resource.data.workspaceId) || 
+        resource.data.createdBy == request.auth.uid ||
+        (resource.data.projectId != null && canAccessTaskProject(resource.data.projectId))
+      ));
+    }
+    
+    // ==========================================
+    // WORKSPACE-ISOLATED COLLECTIONS
+    // ==========================================
+    match /taskSections/{id} {
+      allow read: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+      allow create: if isPlatformAdmin() || (isAuthenticated() && isCreatingIsolatedToWorkspace());
+      allow update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+    }
+    match /employees/{id} {
+      allow read: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+      allow create: if isPlatformAdmin() || (isAuthenticated() && isCreatingIsolatedToWorkspace() && isWorkspaceAdmin(request.resource.data.workspaceId));
+      allow update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace() && isWorkspaceAdmin(resource.data.workspaceId));
+    }
+    match /teams/{id} {
+      allow read: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+      allow create: if isPlatformAdmin() || (isAuthenticated() && isCreatingIsolatedToWorkspace());
+      allow update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace() && (isWorkspaceAdmin(resource.data.workspaceId) || hasWorkspaceRole(resource.data.workspaceId, ['MANAGER'])));
+    }
+    match /departments/{id} {
+      allow read: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+      allow create: if isPlatformAdmin() || (isAuthenticated() && isCreatingIsolatedToWorkspace());
+      allow update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace() && isWorkspaceAdmin(resource.data.workspaceId));
+    }
+    match /auditLogs/{id} {
+      allow read: if isPlatformAdmin() || (isAuthenticated() && resource.data.workspaceId != null && isWorkspaceMember(resource.data.workspaceId) && isWorkspaceAdmin(resource.data.workspaceId));
+      allow create: if isAuthenticated();
+      allow update, delete: if false; 
+    }
+    match /securityEvents/{id} {
+      allow read: if isPlatformAdmin() || (isAuthenticated() && resource.data.workspaceId != null && isWorkspaceMember(resource.data.workspaceId) && isWorkspaceAdmin(resource.data.workspaceId));
+      allow create: if isAuthenticated();
+      allow update, delete: if false; 
+    }
+    match /files/{id} {
+      allow read: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+      allow create: if isPlatformAdmin() || (isAuthenticated() && isCreatingIsolatedToWorkspace());
+      allow update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+    }
+    match /folders/{id} {
+      allow read: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+      allow create: if isPlatformAdmin() || (isAuthenticated() && isCreatingIsolatedToWorkspace());
+      allow update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+    }
+    match /notes/{id} {
+      allow read: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+      allow create: if isPlatformAdmin() || (isAuthenticated() && isCreatingIsolatedToWorkspace());
+      allow update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+    }
+    match /goals/{id} {
+      allow read: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+      allow create: if isPlatformAdmin() || (isAuthenticated() && isCreatingIsolatedToWorkspace());
+      allow update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+    }
+    match /reminders/{id} {
+      allow read: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+      allow create: if isPlatformAdmin() || (isAuthenticated() && isCreatingIsolatedToWorkspace());
+      allow update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+    }
+    match /timeEntries/{id} {
+      allow read: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+      allow create: if isPlatformAdmin() || (isAuthenticated() && isCreatingIsolatedToWorkspace());
+      allow update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+    }
+    match /organizations/{id} {
+      allow read: if isAuthenticated();
+      allow write: if isPlatformAdmin();
+    }
+    match /activities/{id} {
+      allow read: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+      allow create: if isPlatformAdmin() || (isAuthenticated() && isCreatingIsolatedToWorkspace());
+      allow update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+    }
+    match /workspace_activity/{id} {
+      allow read: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+      allow create: if isPlatformAdmin() || (isAuthenticated() && isCreatingIsolatedToWorkspace());
+      allow update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+    }
+    match /analytics/{id} {
+      allow read: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+      allow write: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace() && isWorkspaceAdmin(resource.data.workspaceId));
+    }
+    match /apiKeys/{id} {
+      allow read: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace() && isWorkspaceAdmin(resource.data.workspaceId));
+      allow create: if isPlatformAdmin() || (isAuthenticated() && isCreatingIsolatedToWorkspace() && isWorkspaceAdmin(request.resource.data.workspaceId));
+      allow update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace() && isWorkspaceAdmin(resource.data.workspaceId));
+    }
+    match /webhooks/{id} {
+      allow read: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace() && isWorkspaceAdmin(resource.data.workspaceId));
+      allow create: if isPlatformAdmin() || (isAuthenticated() && isCreatingIsolatedToWorkspace() && isWorkspaceAdmin(request.resource.data.workspaceId));
+      allow update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace() && isWorkspaceAdmin(resource.data.workspaceId));
+    }
+    match /apiLogs/{id} {
+      allow read: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace() && isWorkspaceAdmin(resource.data.workspaceId));
+      allow create: if isAuthenticated();
+      allow update, delete: if false;
+    }
+    match /approvals/{id} {
+      allow read, create, update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+    }
+    match /automationLogs/{id} {
+      allow read: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+      allow create: if isAuthenticated();
+      allow update, delete: if false;
+    }
+    match /automations/{id} {
+      allow read: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+      allow create, update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace() && isWorkspaceAdmin(resource.data.workspaceId));
+    }
+    match /brands/{id} {
+      allow read, create, update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+    }
+    match /clients/{id} {
+      allow read, create, update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+    }
+    match /connectedAccounts/{id} {
+      allow read, create, update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+    }
+    match /contacts/{id} {
+      allow read, create, update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+    }
+    match /deliverables/{id} {
+      allow read, create, update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+    }
+    match /developerApps/{id} {
+      allow read, create, update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+    }
+    match /feedback/{id} {
+      allow read, create, update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+    }
+    match /productInsights/{id} {
+      allow read, create, update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+    }
+    match /projectDiscussions/{id} {
+      allow read, create, update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+    }
+    match /supportTickets/{id} {
+      allow read: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace() && (isWorkspaceAdmin(resource.data.workspaceId) || resource.data.userId == request.auth.uid));
+      allow create: if isPlatformAdmin() || (isAuthenticated() && isCreatingIsolatedToWorkspace());
+      allow update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace() && (isWorkspaceAdmin(resource.data.workspaceId) || resource.data.userId == request.auth.uid));
+    }
+    match /syncLogs/{id} {
+      allow read, create, update, delete: if isPlatformAdmin() || (isAuthenticated() && isIsolatedToWorkspace());
+    }
+
+    // Default deny for anything else to enforce explicit rules
+    match /{document=**} {
+      allow read, write: if isPlatformAdmin();
+    }
+  }
+}

@@ -14,7 +14,9 @@ export type EmploymentStatus =
   | "FULL_TIME"
   | "PART_TIME"
   | "CONTRACTOR"
-  | "INTERN";
+  | "INTERN"
+  | "TERMINATED"
+  | "DELETED";
 
 export type OrganizationRole =
   | "OWNER"
@@ -29,17 +31,56 @@ export type OrganizationRole =
 export interface User {
   id: string;
   name: string;
+  firstName?: string;
+  lastName?: string;
+  displayName?: string;
   email: string;
   avatarUrl?: string;
+  photoURL?: string;
+  avatarUpdatedAt?: string;
   jobTitle?: string;
   department?: string;
+  bio?: string;
+  phone?: string;
   timeZone: string;
   language: string;
+  dateFormat?: string;
+  timeFormat?: string;
+  region?: string;
+  profileColor?: string;
+  profileVisibility?: "public" | "workspace" | "private";
   themePreference: "light" | "dark" | "system";
+  role?: string;
+  permissionLevel?: string;
+  isWorkspaceOwner?: boolean;
+  isSystemAdmin?: boolean;
+  layoutDensity?: "comfortable" | "compact" | "spacious";
+  sidebarBehavior?: "default" | "collapsed" | "hover";
+  onboardingCompleted?: boolean;
+}
+
+export interface OnboardingStep {
+  id: string;
+  title: string;
+  description: string;
+  isCompleted: boolean;
+  order: number;
+}
+
+export interface OnboardingState {
+  userId: string;
+  steps: OnboardingStep[];
+  progress: number;
+  isTourCompleted: boolean;
+  lastStepCompletedAt?: string;
 }
 
 export interface Employee extends User {
+  deletedAt?: string; // Soft delete
+  status?: "ACTIVE" | "DEACTIVATED" | "ARCHIVED";
   employeeId: string;
+  userId: string;
+  workspaceId: string;
   departmentId?: string;
   teamIds: string[];
   managerId?: string;
@@ -60,17 +101,54 @@ export interface Department {
   color?: string;
   headId?: string;
   isArchived: boolean;
+  isFolder?: boolean;
   createdAt: string;
 }
 
+export type TeamVisibility = "PUBLIC" | "PRIVATE";
+export type TeamStatus = "ACTIVE" | "INACTIVE" | "ARCHIVED" | "DELETED";
+
 export interface Team {
   id: string;
+  workspaceId: string;
   departmentId?: string;
   name: string;
   description?: string;
-  avatarUrl?: string;
+  color?: string;
+  icon?: string;
   leadId?: string;
+  visibility: TeamVisibility;
+  status: TeamStatus;
   isArchived: boolean;
+  isFolder?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type TeamMemberStatus = "ACTIVE" | "INACTIVE";
+export type TeamMemberRole = "OWNER" | "ADMIN" | "MANAGER" | "MEMBER" | "GUEST";
+
+export interface TeamMember {
+  id: string;
+  userId: string;
+  teamId: string;
+  role: TeamMemberRole;
+  invitationStatus?: string;
+  status: TeamMemberStatus;
+  joinedAt: string;
+  lastActiveAt?: string;
+}
+
+export type InvitationStatus = "PENDING" | "ACCEPTED" | "DECLINED" | "EXPIRED";
+
+export interface Invitation {
+  id: string;
+  email: string;
+  teamId: string;
+  role: TeamMemberRole;
+  invitedBy: string;
+  status: InvitationStatus;
+  expiresAt: string;
   createdAt: string;
 }
 
@@ -80,7 +158,8 @@ export type ProjectStatus =
   | "ON_HOLD"
   | "COMPLETED"
   | "ARCHIVED"
-  | "CANCELLED";
+  | "CANCELLED"
+  | "DELETED";
 export type ProjectHealth =
   | "EXCELLENT"
   | "GOOD"
@@ -91,9 +170,78 @@ export type ProjectHealth =
 export interface Workspace {
   id: string;
   name: string;
+  slug?: string;
   logoUrl?: string;
+  icon?: string;
+  brandColor?: string;
+  businessInformation?: string;
+  timeZone?: string;
+  language?: string;
+  country?: string;
+  currency?: string;
+  industry?: string;
+  companySize?: string;
+  ownerId?: string;
+  members?: string[];
   plan: "FREE" | "PRO" | "ENTERPRISE";
+  role?: Role; // The user's role in this workspace (client-side convenience)
+  status?: "ACTIVE" | "ARCHIVED" | "DELETED";
+  deleted?: boolean;
+  isArchived?: boolean;
+  isDeleted?: boolean;
+  createdBy?: string;
+  visibility?: string;
+  assignedUsers?: string[];
+  deletedBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  archivedAt?: string;
+  deletedAt?: string;
+}
+
+export interface WorkspaceMember {
+  id: string;
+  workspaceId: string;
+  userId?: string;
+  firstName?: string;
+  lastName?: string;
+  displayName: string;
+  email: string;
+  phone?: string;
+  photoURL?: string;
+  department?: string;
+  jobTitle?: string;
+  role: string;
+  permissions?: string[];
+  employmentType?: string;
+  timeZone?: string;
+  status: 'ACTIVE' | 'INACTIVE' | 'ARCHIVED' | 'SUSPENDED';
+  managerId?: string;
+  notes?: string;
+  joinedAt: string;
+  lastActive?: string;
+}
+
+export interface WorkspaceInvitation {
+  id: string;
+  workspaceId: string;
+  workspaceName: string;
+  email: string;
   role: Role;
+  status: "PENDING" | "ACCEPTED" | "DECLINED" | "EXPIRED";
+  invitedBy: string;
+  createdAt: string;
+  expiresAt: string;
+  acceptedAt?: string;
+  acceptedBy?: string;
+}
+
+
+export interface ProjectMember {
+  userId: string;
+  role: "PROJECT_MANAGER" | "CONTRIBUTOR" | "VIEWER" | "CUSTOM_ROLE";
+  accessLevel: "FULL_ACCESS" | "EDIT" | "COMMENT" | "VIEW_ONLY";
+  assignedAt: string;
 }
 
 export interface Project {
@@ -106,18 +254,28 @@ export interface Project {
   emoji?: string;
   coverImage?: string;
   brandColor?: string;
+  businessInformation?: string;
   status: ProjectStatus;
   health: ProjectHealth;
   department?: string;
-  visibility: "PUBLIC" | "PRIVATE";
+  visibility: "PUBLIC" | "PRIVATE" | "WORKSPACE";
   tags: string[];
+  isArchived?: boolean;
+  isDeleted?: boolean;
+  createdBy?: string;
+  assignedUsers?: string[];
   ownerId: string;
+  managerIds: string[];
   memberIds: string[];
-  isFavorite: boolean;
+  viewerIds?: string[];
+  members?: ProjectMember[];
+  priority?: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
   startDate?: string;
   targetDate?: string;
   createdAt: string;
   updatedAt: string;
+  deletedAt?: string;
+  completionCelebrationShown?: boolean;
 }
 
 export type TaskStatus =
@@ -127,44 +285,91 @@ export type TaskStatus =
   | "WAITING"
   | "BLOCKED"
   | "COMPLETED"
-  | "CANCELLED";
+  | "CANCELLED"
+  | "ARCHIVED"
+  | "DELETED";
 export type TaskPriority = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW" | "NONE";
 
 export interface TaskSection {
   id: string;
+  workspaceId?: string;
   projectId: string;
+  userId?: string;
   name: string;
   order: number;
+  isCollapsed?: boolean;
+  isHidden?: boolean;
+  isSystem?: boolean;
+  icon?: string;
+  color?: string;
+  description?: string;
 }
 
 export interface Task {
   id: string;
-  projectId: string;
+  workspaceId: string;
+  projectId?: string;
   sectionId?: string;
+  personalSectionId?: string;
+  isPinned?: boolean;
+  pinnedBy?: string[];
   parentId?: string;
   taskNumber: number;
+  isFavorite?: boolean;
   title: string;
   description?: string;
   assigneeId?: string;
+  assigneeUid?: string;
+  assigneeName?: string;
+  assigneeEmail?: string;
+  assignedBy?: string;
+  assignedAt?: string;
+  reporterId?: string;
   followerIds: string[];
+  watcherIds?: string[];
+  labels?: string[];
   priority: TaskPriority;
   status: TaskStatus;
   tags: string[];
   startDate?: string;
   dueDate?: string;
-  isFavorite: boolean;
-  isArchived: boolean;
   estimatedMinutes?: number;
   timeTrackedMinutes?: number;
+  completionPercentage?: number;
+  position?: number;
+  attachmentCount?: number;
+  commentCount?: number;
+  checklistCount?: number;
+  subtaskCount?: number;
+  isArchived: boolean;
+  isFolder?: boolean;
+  isDeleted?: boolean;
+  createdBy?: string;
+  visibility?: string;
+  ownerId?: string;
+  assignedUsers?: string[];
   plannedDate?: string;
+  checklists?: {
+    id: string;
+    title: string;
+    items: { id: string; content: string; isCompleted: boolean }[];
+  }[];
+  creatorId?: string;
+  updaterId?: string;
   createdAt: string;
   updatedAt: string;
   completedAt?: string;
+  deletedAt?: string;
+  previousSectionId?: string;
+  completedBy?: string;
+  archivedAt?: string;
+  archivedBy?: string;
 }
 
 export interface TimeEntry {
   id: string;
   taskId?: string;
+  workspaceId?: string;
   userId: string;
   startTime: string;
   endTime?: string;
@@ -174,6 +379,7 @@ export interface TimeEntry {
 
 export interface Goal {
   id: string;
+  workspaceId?: string;
   userId: string;
   title: string;
   description?: string;
@@ -187,17 +393,58 @@ export interface Goal {
 
 export interface Note {
   id: string;
+  workspaceId?: string;
   userId: string;
   title: string;
   content: string;
   isPinned: boolean;
   isArchived: boolean;
+  isFolder?: boolean;
+  createdAt: string;
+  updatedAt: string;
+  
+  // Knowledge Hub Fields
+  spaceId?: string;
+  folderId?: string;
+  coverImage?: string;
+  icon?: string;
+  tags?: string[];
+  status?: "DRAFT" | "IN_REVIEW" | "APPROVED" | "PUBLISHED" | "ARCHIVED";
+  collaborators?: string[];
+  version?: number;
+  type?: "DOCUMENT" | "WIKI" | "SOP" | "MEETING_NOTE" | "RESEARCH" | "TEMPLATE" | string;
+}
+
+export interface KnowledgeSpace {
+  id: string;
+  name: string;
+  icon?: string;
+  color?: string;
+  description?: string;
+  workspaceId: string;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+  isPrivate?: boolean;
+  memberIds?: string[];
+}
+
+export interface KnowledgeFolder {
+  id: string;
+  name: string;
+  spaceId: string;
+  parentId?: string | null;
+  icon?: string;
+  color?: string;
+  workspaceId: string;
+  createdBy: string;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface Reminder {
   id: string;
+  workspaceId?: string;
   userId: string;
   title: string;
   dueDate: string;
@@ -214,6 +461,7 @@ export type Reaction = {
 export interface Comment {
   id: string;
   taskId?: string;
+  workspaceId?: string;
   projectId?: string;
   authorId: string;
   content: string; // rich text or markdown
@@ -247,6 +495,7 @@ export interface Activity {
   type: ActivityType;
   actorId: string;
   taskId?: string;
+  workspaceId?: string;
   projectId?: string;
   metadata?: Record<string, any>; // Store previous/new values here
   createdAt: string;
@@ -255,6 +504,7 @@ export interface Activity {
 export interface Attachment {
   id: string;
   taskId?: string;
+  workspaceId?: string;
   projectId?: string;
   uploaderId: string;
   filename: string;
@@ -267,10 +517,15 @@ export interface Attachment {
 export type NotificationType =
   | "ASSIGNED_TASK"
   | "MENTIONED"
+  | "COMMENT_ADDED"
+  | "REPLY_ADDED"
   | "COMMENT_REPLY"
   | "TASK_COMPLETED"
   | "PROJECT_INVITATION"
+  | "TEAM_INVITATION"
+  | "MEMBER_JOINED"
   | "FILE_UPLOADED"
+  | "ATTACHMENT_ADDED"
   | "DUE_DATE_REMINDER"
   | "STATUS_CHANGED"
   | "PROJECT_UPDATE"
@@ -291,16 +546,21 @@ export interface Notification {
 }
 
 export interface Folder {
-  id: string;
-  name: string;
-  parentId?: string;
+  folderId: string;
   workspaceId: string;
   projectId?: string;
-  ownerId: string;
-  color?: string;
-  isArchived: boolean;
+  parentFolderId?: string;
+  folderName: string;
+  folderColor?: string;
+  folderIcon?: string;
+  description?: string;
+  createdBy: string;
   createdAt: string;
   updatedAt: string;
+  isArchived: boolean;
+  isFolder?: boolean;
+  isDeleted: boolean;
+  sortOrder: number;
 }
 
 export type FileCategory =
@@ -314,31 +574,52 @@ export type FileCategory =
 export interface FileAsset {
   id: string;
   name: string;
+  originalName?: string;
   folderId?: string;
   workspaceId: string;
   projectId?: string;
+  taskId?: string;
   ownerId: string;
   size: number;
   mimeType: string;
   extension: string;
   url: string;
+  storageUrl?: string;
   thumbnailUrl?: string;
   category: FileCategory;
   tags: string[];
   isStarred: boolean;
   isArchived: boolean;
+  isFolder?: boolean;
   inTrash: boolean;
   version: number;
   lastModifiedById: string;
   createdAt: string;
   updatedAt: string;
+  deletedAt?: string;
 }
+
+export interface FileVersion {
+  id: string;
+  fileId: string;
+  versionNumber: number;
+  uploadedBy: string;
+  uploadDate: string;
+  notes?: string;
+  url: string;
+  size: number;
+}
+
 
 export interface Automation {
   id: string;
   name: string;
   description?: string;
   status: "ACTIVE" | "DRAFT" | "PAUSED" | "ARCHIVED";
+  enabled?: boolean;
+  trigger?: any; // The main trigger configuration
+  conditions?: any[];
+  actions?: any[];
   nodes: any[];
   edges: any[];
   creatorId: string;
@@ -362,6 +643,8 @@ export interface AutomationLog {
   durationMs?: number;
   error?: string;
   details?: any;
+  resourceId?: string;
+  resourceType?: string;
 }
 
 export type AIConversationRole = "user" | "assistant" | "system";
@@ -379,6 +662,7 @@ export interface AIConversation {
   messages: AIMessage[];
   isPinned: boolean;
   isArchived: boolean;
+  isFolder?: boolean;
   workspaceId: string;
   ownerId: string;
   createdAt: string;
@@ -387,10 +671,10 @@ export interface AIConversation {
 
 export interface AIPrompt {
   id: string;
+  isFavorite?: boolean;
   title: string;
   content: string;
   category: string;
-  isFavorite: boolean;
   workspaceId: string;
   ownerId: string;
   createdAt: string;
@@ -670,4 +954,184 @@ export interface SecurityEvent {
   location: string;
   timestamp: string;
   riskLevel: "LOW" | "MEDIUM" | "HIGH";
+}
+
+// Product Growth & Customer Experience Types
+export type AnnouncementType = "NEW_FEATURE" | "MAINTENANCE" | "TIPS" | "UPDATE" | "FEATURE";
+
+export interface ProductAnnouncement {
+  id: string;
+  title: string;
+  content: string;
+  type: AnnouncementType;
+  date: string;
+  isDismissible: boolean;
+  isDismissed?: boolean;
+  link?: string;
+  createdAt?: string;
+}
+
+export type TicketStatus = "OPEN" | "IN_PROGRESS" | "PENDING" | "RESOLVED" | "CLOSED";
+export type TicketPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+
+export interface SupportTicket {
+  id: string;
+  userId: string;
+  workspaceId: string;
+  subject: string;
+  description: string;
+  status: TicketStatus;
+  priority: TicketPriority;
+  category: string;
+  attachments?: string[];
+  messages?: { id: string; role: string; content: string; timestamp: string }[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProductInsight {
+  id: string;
+  title: string;
+  description: string;
+  type: "STORAGE" | "AUTOMATION" | "AI" | "ADOPTION";
+  impact: "HIGH" | "MEDIUM" | "LOW";
+  actionLink?: string;
+}
+
+export type RoadmapStatus = "PLANNED" | "IN_PROGRESS" | "RELEASED" | "COMPLETED" | "COMING_SOON";
+
+export interface RoadmapItem {
+  id: string;
+  title: string;
+  description: string;
+  status: RoadmapStatus;
+  votes: number;
+  voterIds: string[];
+  quarter: string;
+  category: string;
+  tags?: string[];
+  isVoted?: boolean;
+}
+
+export interface ReleaseNote {
+  id: string;
+  version: string;
+  title: string;
+  date: string;
+  publishedAt: string;
+  content: string;
+  type: "MAJOR" | "MINOR" | "PATCH" | "SECURITY";
+  description: string;
+  changes: {
+    type: "NEW" | "FIX" | "IMPROVEMENT" | "SECURITY";
+    text: string;
+  }[];
+}
+
+export interface FeedbackItem {
+  id: string;
+  userId: string;
+  userName: string;
+  userEmail?: string;
+  type: "BUG" | "FEATURE" | "IMPROVEMENT";
+  title: string;
+  description: string;
+  status: "PENDING" | "UNDER_REVIEW" | "PLANNED" | "REJECTED" | "OPEN";
+  votes: number;
+  voterIds: string[];
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface HelpArticle {
+  id: string;
+  title: string;
+  content: string;
+  category: string;
+  tags: string[];
+  lastUpdated: string;
+  isPopular?: boolean;
+}
+
+// Developer Platform & Ecosystem Types
+export interface DeveloperApp {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  clientId: string;
+  clientSecret: string;
+  redirectUrls: string[];
+  webhookUrl?: string;
+  webhookEvents?: string[];
+  webhookSecret?: string;
+  scopes: string[];
+  isPublished?: boolean;
+  rating?: number;
+  developer: string;
+  version: string;
+  createdAt: string;
+  updatedAt: string;
+  userId: string;
+  workspaceId: string;
+  status: "ACTIVE" | "PENDING" | "REVOKED";
+  rateLimitRequestsPerMin?: number;
+  totalRequests?: number;
+  errorRate?: number;
+}
+
+export interface ApiLogEntry {
+  id: string;
+  appId?: string;
+  apiKeyId?: string;
+  endpoint: string;
+  method: string;
+  statusCode: number;
+  durationMs: number;
+  timestamp: string;
+  errorMessage?: string;
+  clientIp?: string;
+  scopes?: string[];
+}
+
+
+
+export interface AIPreferences {
+  enabled: boolean;
+  autoSummarize: boolean;
+  proactiveSuggestions: boolean;
+  smartReply: boolean;
+  projectHealthAI: boolean;
+}
+
+export interface ShortcutPreferences {
+  quickSearch: boolean;
+  createTask: boolean;
+  createProject: boolean;
+  openInbox: boolean;
+  focusMode: boolean;
+  navigation: boolean;
+}
+
+export interface AccessibilityPreferences {
+  reducedMotion: boolean;
+  highContrast: boolean;
+  largeText: boolean;
+  keyboardNavigation: boolean;
+  focusIndicators: boolean;
+}
+
+export interface NotificationPreferences {
+  taskAssignments: { push: boolean; email: boolean };
+  mentions: { push: boolean; email: boolean };
+  projectUpdates: { push: boolean; email: boolean };
+  fileUploads: { push: boolean; email: boolean };
+  quietHours: { enabled: boolean; start: string; end: string };
+}
+
+export interface UserSettings {
+  notificationPreferences: NotificationPreferences;
+  aiPreferences: AIPreferences;
+  shortcutPreferences: ShortcutPreferences;
+  accessibilityPreferences: AccessibilityPreferences;
 }

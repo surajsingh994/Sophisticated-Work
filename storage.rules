@@ -1,0 +1,40 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isWorkspaceMember(workspaceId) {
+      let ws = firestore.get(/databases/(default)/documents/workspaces/$(workspaceId));
+      return ws != null && (ws.data.ownerId == request.auth.uid || request.auth.uid in ws.data.members || firestore.exists(/databases/(default)/documents/workspaces/$(workspaceId)/workspaceMembers/$(request.auth.uid)));
+    }
+
+    // Global Avatars
+    match /users/{userId}/avatar/{allPaths=**} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && request.auth.uid == userId;
+    }
+
+    match /users/{userId}/exports/{allPaths=**} {
+      allow read, write: if isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Workspace specific files
+    match /workspaces/{workspaceId}/{allPaths=**} {
+      // Use firestore cross-service rules to ensure workspace membership
+      allow read, write: if isAuthenticated() && isWorkspaceMember(workspaceId);
+    }
+    
+    match /avatars/{workspaceId}/{userId}/{allPaths=**} {
+      allow read: if isAuthenticated() && isWorkspaceMember(workspaceId);
+      allow write: if isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

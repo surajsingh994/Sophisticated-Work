@@ -11,14 +11,63 @@ import {
   Building2,
 } from "lucide-react";
 import { Button } from "../../components/ui/button";
+import { Input } from "../../components/ui/input";
+import { Label } from "../../components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "../../components/ui/dialog";
 import { useNavigate } from "react-router-dom";
 import { cn } from "../../lib/utils";
+
+function CreateClientModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const { addClient } = useClient();
+  const [name, setName] = useState("");
+  const [industry, setIndustry] = useState("");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name) return;
+    addClient({ name, industry });
+    setName("");
+    setIndustry("");
+    onClose();
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Add New Client</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4 pt-4">
+          <div className="space-y-2">
+            <Label htmlFor="name">Client Name *</Label>
+            <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="industry">Industry</Label>
+            <Input id="industry" value={industry} onChange={(e) => setIndustry(e.target.value)} />
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={!name}>Create Client</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 export function ClientList() {
   const { clients, deliverables, approvals } = useClient();
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("ALL");
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
   const filteredClients = clients.filter((c) => {
     const matchesSearch =
@@ -37,29 +86,29 @@ export function ClientList() {
   ).length;
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-gray-50/50">
-      <div className="px-8 py-6 border-b border-gray-200 bg-white flex flex-col gap-4 sm:flex-row sm:items-center justify-between">
+    <div className="flex-1 flex flex-col h-full bg-gray-50 dark:bg-gray-800/50">
+      <div className="px-8 py-6 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 flex flex-col gap-4 sm:flex-row sm:items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Clients</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-50">Clients</h1>
           <p className="text-sm text-gray-500 mt-1">
             Manage agencies, accounts, and prospective clients.
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="gap-2 bg-white hidden sm:flex">
+          <Button variant="outline" className="gap-2 bg-white dark:bg-gray-900 hidden sm:flex">
             <Filter className="w-4 h-4" /> Filter
           </Button>
-          <Button className="bg-[#067400] hover:bg-[#055c00] text-white gap-2">
+          <Button onClick={() => setIsCreateModalOpen(true)} className="bg-[#067400] hover:bg-[#055c00] text-white gap-2">
             <Plus className="w-4 h-4" /> Add Client
           </Button>
         </div>
       </div>
 
-      <div className="px-8 py-6 bg-white border-b border-gray-200">
+      <div className="px-8 py-6 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
+          <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-xl border border-gray-100">
             <h3 className="text-sm font-medium text-gray-500">Total Clients</h3>
-            <p className="text-2xl font-bold text-gray-900 mt-1">
+            <p className="text-2xl font-bold text-gray-900 dark:text-gray-50 mt-1">
               {clients.length}
             </p>
           </div>
@@ -90,7 +139,7 @@ export function ClientList() {
         </div>
       </div>
 
-      <div className="px-8 py-4 border-b border-gray-200 bg-white flex items-center justify-between">
+      <div className="px-8 py-4 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 flex items-center justify-between">
         <div className="flex items-center gap-1 overflow-x-auto hide-scrollbar">
           {["ALL", "ACTIVE", "PROSPECTIVE", "INACTIVE", "ARCHIVED"].map((f) => (
             <button
@@ -99,8 +148,8 @@ export function ClientList() {
               className={cn(
                 "px-3 py-1.5 text-sm font-medium rounded-md whitespace-nowrap transition-colors",
                 filter === f
-                  ? "bg-gray-100 text-gray-900"
-                  : "text-gray-500 hover:text-gray-700 hover:bg-gray-50",
+                  ? "bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-50"
+                  : "text-gray-500 hover:text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:bg-gray-800",
               )}
             >
               {f.charAt(0) + f.slice(1).toLowerCase()}
@@ -114,7 +163,7 @@ export function ClientList() {
             placeholder="Search clients..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#067400] w-full bg-gray-50"
+            className="pl-9 pr-4 py-2 text-sm border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#067400] w-full bg-gray-50 dark:bg-gray-800"
           />
         </div>
       </div>
@@ -122,17 +171,17 @@ export function ClientList() {
       <div className="flex-1 overflow-auto p-8">
         {filteredClients.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-64 text-center">
-            <div className="w-16 h-16 rounded-2xl bg-gray-100 flex items-center justify-center mb-4">
+            <div className="w-16 h-16 rounded-2xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
               <Building2 className="w-8 h-8 text-gray-400" />
             </div>
-            <h3 className="text-lg font-medium text-gray-900">
+            <h3 className="text-lg font-medium text-gray-900 dark:text-gray-50">
               No clients found
             </h3>
             <p className="text-gray-500 text-sm mt-1 max-w-sm">
               Try adjusting your filters or search query to find what you're
               looking for.
             </p>
-            <Button className="mt-4 bg-white border border-gray-200 text-gray-700 hover:bg-gray-50">
+            <Button onClick={() => { setSearch(""); setFilter("ALL"); }} className="mt-4 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:bg-gray-800">
               Clear Filters
             </Button>
           </div>
@@ -142,13 +191,13 @@ export function ClientList() {
               <div
                 key={client.id}
                 onClick={() => navigate(`/clients/${client.id}`)}
-                className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-md hover:border-gray-300 transition-all cursor-pointer group flex flex-col h-full"
+                className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-5 hover:shadow-md hover:border-gray-300 dark:border-gray-600 transition-all cursor-pointer group flex flex-col h-full"
               >
                 <div className="flex justify-between items-start mb-4">
-                  <div className="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center border border-gray-200 text-xl font-bold text-gray-600">
+                  <div className="w-12 h-12 rounded-xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center border border-gray-200 dark:border-gray-700 text-xl font-bold text-gray-600 dark:text-gray-400">
                     {client.logoUrl ? (
                       <img
-                        src={client.logoUrl}
+                        src={client.logoUrl || undefined}
                         alt={client.name}
                         className="w-full h-full object-cover rounded-xl"
                       />
@@ -165,7 +214,7 @@ export function ClientList() {
                   </Button>
                 </div>
 
-                <h3 className="font-semibold text-gray-900 mb-1">
+                <h3 className="font-semibold text-gray-900 dark:text-gray-50 mb-1">
                   {client.name}
                 </h3>
 
@@ -184,7 +233,7 @@ export function ClientList() {
                   )}
                 </div>
 
-                <p className="text-sm text-gray-600 line-clamp-2 mb-4 flex-1">
+                <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2 mb-4 flex-1">
                   {client.description || "No description provided."}
                 </p>
 
@@ -204,7 +253,7 @@ export function ClientList() {
                         ? "bg-emerald-50 text-emerald-700"
                         : client.status === "PROSPECTIVE"
                           ? "bg-blue-50 text-blue-700"
-                          : "bg-gray-100 text-gray-600",
+                          : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400",
                     )}
                   >
                     {client.status.charAt(0) +
@@ -216,6 +265,7 @@ export function ClientList() {
           </div>
         )}
       </div>
+      <CreateClientModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} />
     </div>
   );
 }

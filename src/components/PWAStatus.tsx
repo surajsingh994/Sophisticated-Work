@@ -21,14 +21,14 @@ export function PWAStatus() {
   if (!showInstallPrompt) return null;
 
   return (
-    <div className="fixed bottom-20 md:bottom-6 left-4 right-4 md:left-auto md:right-6 md:w-80 bg-white rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-gray-200 z-50 p-4 animate-in slide-in-from-bottom-5">
+    <div className="fixed bottom-20 md:bottom-6 left-4 right-4 md:left-auto md:right-6 md:w-80 bg-white dark:bg-gray-900 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-gray-200 dark:border-gray-700 z-50 p-4 animate-in slide-in-from-bottom-5">
       <div className="flex items-start justify-between">
         <div className="flex gap-3">
           <div className="w-10 h-10 bg-primary-50 rounded-lg flex items-center justify-center shrink-0">
             <Download className="w-5 h-5 text-primary-600" />
           </div>
           <div>
-            <h4 className="font-bold text-gray-900 text-sm">
+            <h4 className="font-bold text-gray-900 dark:text-gray-50 text-sm">
               Install Sophisticated
             </h4>
             <p className="text-xs text-gray-500 mt-1">
@@ -39,7 +39,7 @@ export function PWAStatus() {
         </div>
         <button
           onClick={() => setShowInstallPrompt(false)}
-          className="text-gray-400 hover:text-gray-600"
+          className="text-gray-400 hover:text-gray-600 dark:text-gray-400"
         >
           <X className="w-4 h-4" />
         </button>

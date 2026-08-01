@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import { cn } from "../../lib/utils";
-import { IntegrationCategory } from "../../types";
+import type { IntegrationCategory } from "../../types";
 
 export function AppMarketplace() {
   const { integrations, connectedAccounts } = useIntegration();
@@ -47,7 +47,7 @@ export function AppMarketplace() {
     <div className="p-8 max-w-7xl mx-auto space-y-8 animate-in fade-in duration-300">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h2 className="text-lg font-bold text-gray-900">App Marketplace</h2>
+          <h2 className="text-lg font-bold text-gray-900 dark:text-gray-50">App Marketplace</h2>
           <p className="text-sm text-gray-500 mt-1">
             Discover and connect tools to your workspace.
           </p>
@@ -60,7 +60,7 @@ export function AppMarketplace() {
               placeholder="Search apps..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full pl-9 pr-4 py-2 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
           </div>
           <Button variant="outline" className="gap-2">
@@ -78,7 +78,7 @@ export function AppMarketplace() {
               "px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors",
               activeCategory === cat
                 ? "bg-gray-900 text-white"
-                : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50",
+                : "bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:bg-gray-800",
             )}
           >
             {cat}
@@ -96,7 +96,7 @@ export function AppMarketplace() {
             <div
               key={integration.id}
               onClick={() => navigate(`/integrations/app/${integration.id}`)}
-              className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer group flex flex-col h-full relative overflow-hidden"
+              className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer group flex flex-col h-full relative overflow-hidden"
             >
               {integration.isFeatured && (
                 <div className="absolute top-0 right-0 bg-gradient-to-r from-amber-400 to-orange-500 text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg flex items-center gap-1 shadow-sm">
@@ -105,10 +105,10 @@ export function AppMarketplace() {
               )}
 
               <div className="flex items-start gap-4 mb-4">
-                <div className="w-14 h-14 rounded-xl bg-gray-50 flex items-center justify-center border border-gray-100 shrink-0 text-xl font-bold text-gray-700">
+                <div className="w-14 h-14 rounded-xl bg-gray-50 dark:bg-gray-800 flex items-center justify-center border border-gray-100 shrink-0 text-xl font-bold text-gray-700 dark:text-gray-300">
                   {integration.logoUrl ? (
                     <img
-                      src={integration.logoUrl}
+                      src={integration.logoUrl || undefined}
                       alt={integration.name}
                       className="w-full h-full object-cover rounded-xl"
                     />
@@ -117,7 +117,7 @@ export function AppMarketplace() {
                   )}
                 </div>
                 <div>
-                  <h3 className="font-bold text-gray-900 group-hover:text-[#067400] transition-colors">
+                  <h3 className="font-bold text-gray-900 dark:text-gray-50 group-hover:text-[#067400] transition-colors">
                     {integration.name}
                   </h3>
                   <div className="flex items-center gap-2 mt-1">
@@ -136,7 +136,7 @@ export function AppMarketplace() {
                 </div>
               </div>
 
-              <p className="text-sm text-gray-600 line-clamp-2 mb-6 flex-1">
+              <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2 mb-6 flex-1">
                 {integration.description}
               </p>
 
@@ -150,7 +150,7 @@ export function AppMarketplace() {
                     Coming Soon
                   </div>
                 ) : (
-                  <div className="flex items-center gap-1.5 text-sm font-medium text-gray-600 group-hover:text-gray-900">
+                  <div className="flex items-center gap-1.5 text-sm font-medium text-gray-600 dark:text-gray-400 group-hover:text-gray-900 dark:text-gray-50">
                     <Download className="w-4 h-4" /> Install App
                   </div>
                 )}
@@ -165,11 +165,11 @@ export function AppMarketplace() {
       </div>
 
       {filteredIntegrations.length === 0 && (
-        <div className="text-center py-20 bg-white rounded-xl border border-dashed border-gray-300">
-          <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center mx-auto mb-4">
+        <div className="text-center py-20 bg-white dark:bg-gray-900 rounded-xl border border-dashed border-gray-300 dark:border-gray-600">
+          <div className="w-16 h-16 rounded-full bg-gray-50 dark:bg-gray-800 flex items-center justify-center mx-auto mb-4">
             <Search className="w-8 h-8 text-gray-400" />
           </div>
-          <h3 className="text-lg font-medium text-gray-900">
+          <h3 className="text-lg font-medium text-gray-900 dark:text-gray-50">
             No integrations found
           </h3>
           <p className="text-gray-500 mt-1 max-w-sm mx-auto">
